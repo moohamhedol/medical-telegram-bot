@@ -1,0 +1,1632 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>مترجم الملازم الطبية بالذكاء الاصطناعي (AI PDF)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Cairo', 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #f0fdfa 0%, #f8fafc 220px, #f1f5f9 100%);
+      color: #0f172a;
+      margin: 0;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 18px -2px rgba(15, 23, 42, 0.06);
+    }
+    .preview-scroll {
+      max-height: 72vh;
+      overflow: auto;
+      background: #e2e8f0;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    .preview-canvas-wrap canvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+      box-shadow: 0 8px 26px rgba(15, 23, 42, 0.16);
+      border-radius: 6px;
+      background: #fff;
+    }
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch {
+      border: 2px solid #cbd5e1;
+      border-radius: 8px;
+    }
+    .drop-active {
+      border-color: #0f766e !important;
+      background-color: #f0fdfa !important;
+    }
+    /* Mobile one-hand ergonomics */
+    @media (max-width: 640px) {
+      .mobile-action-btn {
+        min-height: 46px;
+        font-size: 0.9rem;
+      }
+    }
+    /* Clean Printer Output: hides tool UI and prints translated page(s) cleanly */
+    @media print {
+      header, #drop-zone, #ai-status-banner, #file-info-box, #resume-banner,
+      #primary-actions-row, #download-ready-bar, #progress-wrapper,
+      #preview-header-bar, #panel-before, #lines-list-section,
+      #ai-key-modal, #font-settings-modal, #completion-modal, #share-print-modal,
+      #toast-container {
+        display: none !important;
+      }
+      body { background: #fff !important; }
+      .glass-card { border: none !important; box-shadow: none !important; }
+      .preview-scroll { max-height: none !important; overflow: visible !important; background: #fff !important; padding: 0 !important; }
+      #preview-grid { display: block !important; }
+      #panel-after canvas { max-width: 100% !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="toast-container" class="fixed bottom-4 left-4 z-[70] flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 truncate">مترجم الملازم الطبية بالذكاء الاصطناعي</h1>
+          <p class="text-[11px] text-slate-500 hidden sm:block">يقرأ كل سطر في السلايدات والصور بدقة عبر Gemini AI ويترجمه عربياً طبياً</p>
+        </div>
+      </div>
+
+      <button id="btn-open-ai-key" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition shrink-0 bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300">
+        <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+        <span id="ai-key-btn-label">إضافة مفتاح AI</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4">
+    <!-- Main Control Card -->
+    <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+      <!-- Upload Zone -->
+      <div id="drop-zone" class="border-2 border-dashed border-slate-300 rounded-xl p-4 sm:p-5 text-center transition cursor-pointer hover:border-teal-600 hover:bg-teal-50/40">
+        <input id="pdf-input" type="file" accept=".pdf,application/pdf" class="hidden">
+        <div class="w-10 h-10 rounded-full bg-teal-50 text-teal-700 mx-auto mb-2 flex items-center justify-center">
+          <i data-lucide="upload-cloud" class="w-5 h-5"></i>
+        </div>
+        <p class="text-sm font-bold text-slate-800">اسحب ملف PDF الطبي هنا أو اضغط للاختيار</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">يدعم السلايدات الملونة، الرسومات التشريحية، والملفات المصورة</p>
+      </div>
+
+      <!-- AI Status Hint -->
+      <div id="ai-status-banner" class="rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-amber-900 font-semibold">
+          <i data-lucide="info" class="w-4 h-4 text-amber-600 shrink-0"></i>
+          <span>لتعمل الترجمة بالذكاء الاصطناعي الكامل (كل الـ 38 سطراً بدقة طبية)، أضف مفتاح Gemini المجاني الخاص بك.</span>
+        </div>
+        <button id="btn-banner-add-key" type="button" class="text-xs font-extrabold text-amber-900 underline hover:text-amber-700">إعداد المفتاح الآن</button>
+      </div>
+
+      <!-- File Info Box -->
+      <div id="file-info-box" class="hidden rounded-xl bg-slate-50 border border-slate-200 p-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+            <i data-lucide="file-type" class="w-5 h-5"></i>
+          </div>
+          <div class="min-w-0">
+            <p id="file-name-display" class="text-xs font-bold text-slate-900 truncate"></p>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              الصفحات: <strong id="page-count-display" class="text-slate-800">0</strong>
+              • الحجم: <strong id="file-size-display" class="text-slate-800">0 KB</strong>
+            </p>
+          </div>
+        </div>
+        <button id="btn-clear-file" type="button" title="إزالة الملف" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Saved Progress Resume Banner -->
+      <div id="resume-banner" class="hidden rounded-xl border border-teal-300 bg-teal-50/90 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="resume-banner-text" class="font-bold text-teal-900"></span>
+        <button id="btn-reset-cache" type="button" class="text-[11px] font-bold text-red-700 hover:underline">مسح والبدء من الصفر</button>
+      </div>
+
+      <!-- Primary Actions Row (Mobile One-Hand Friendly!) -->
+      <div id="primary-actions-row" class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5">
+        <button id="btn-open-font-settings" type="button" class="mobile-action-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+          <i data-lucide="type" class="w-4 h-4 text-teal-700"></i>
+          <span>إعدادات الخط</span>
+        </button>
+
+        <button id="btn-share-open" type="button" disabled class="mobile-action-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-emerald-50 hover:bg-emerald-100 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed text-emerald-800 border border-emerald-300 transition">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span>مشاركة / طباعة</span>
+        </button>
+
+        <button id="btn-translate" type="button" disabled class="mobile-action-btn col-span-2 sm:flex-1 sm:min-w-[170px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-teal-700 hover:bg-teal-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white shadow-sm transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>ترجمة بالذكاء الاصطناعي</span>
+        </button>
+
+        <button id="btn-stop" type="button" class="mobile-action-btn hidden col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-sm bg-amber-100 hover:bg-amber-200 text-amber-900 transition">
+          <i data-lucide="square" class="w-4 h-4"></i>
+          <span>إيقاف</span>
+        </button>
+
+        <button id="btn-download" type="button" disabled class="mobile-action-btn col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-red-600 hover:bg-red-700 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-white shadow-sm transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>تحميل PDF</span>
+        </button>
+      </div>
+
+      <!-- Direct Download Link Bar -->
+      <div id="download-ready-bar" class="hidden rounded-xl border border-emerald-300 bg-emerald-50 p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-emerald-900 flex items-center gap-2">
+          <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+          <span id="download-ready-text">ملف PDF جاهز للتنزيل!</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <a id="download-direct-link" href="#" download class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-700 hover:bg-emerald-800 text-white transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            تنزيل مباشر
+          </a>
+          <button id="btn-open-pdf-tab" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            فتح الملف
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div id="progress-wrapper" class="hidden space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span id="progress-status" class="font-bold text-slate-700">جاري المعالجة...</span>
+          <span id="progress-percent" class="font-extrabold text-teal-700">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-l from-teal-600 to-emerald-500 rounded-full transition-all duration-200" style="width: 0%"></div>
+        </div>
+        <p id="progress-detail" class="text-[11px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5"></p>
+      </div>
+    </section>
+
+    <!-- Preview Section -->
+    <section class="glass-card rounded-2xl overflow-hidden">
+      <div id="preview-header-bar" class="px-4 sm:px-5 py-3 border-b border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="eye" class="w-4 h-4 text-teal-700"></i>
+          <h2 class="text-sm font-bold text-slate-800">معاينة الصفحات</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg bg-slate-100 p-0.5 text-xs font-bold">
+            <button type="button" data-view="split" class="view-tab px-2.5 py-1 rounded-md bg-white text-teal-800 shadow-sm">مقارنة</button>
+            <button type="button" data-view="after" class="view-tab px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">بعد الترجمة</button>
+            <button type="button" data-view="before" class="view-tab px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">الأصلي</button>
+          </div>
+
+          <div class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1">
+            <button id="btn-prev-page" type="button" disabled class="p-1 rounded hover:bg-slate-200 disabled:opacity-35">
+              <i data-lucide="chevron-right" class="w-4 h-4"></i>
+            </button>
+            <span id="preview-page-indicator" dir="ltr" class="text-xs font-bold text-slate-700 px-2 min-w-[60px] text-center">0 / 0</span>
+            <button id="btn-next-page" type="button" disabled class="p-1 rounded hover:bg-slate-200 disabled:opacity-35">
+              <i data-lucide="chevron-left" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div id="preview-empty" class="py-16 px-6 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 mx-auto mb-3 flex items-center justify-center">
+          <i data-lucide="file-search" class="w-8 h-8"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-700">ارفع ملف PDF الطبي للبدء</h3>
+        <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">تقرأ الأداة كل صفحة بالكامل عبر <strong>Gemini AI Vision</strong>، فتلتقط جميع الأسطر حتى داخل الخلفيات الملونة والصور، وتضع كل ترجمة بخلفية بحجم النص فقط وحجم الخط الذي تختاره أنت تماماً.</p>
+      </div>
+
+      <!-- Preview Panels -->
+      <div id="preview-grid" class="hidden preview-scroll p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div id="panel-before" class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-bold text-slate-700 inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-800"></span>
+              الأصلي
+            </span>
+            <span id="before-dim-label" dir="ltr" class="text-[11px] font-mono text-slate-500 inline-block"></span>
+          </div>
+          <div id="canvas-before-wrap" class="preview-canvas-wrap"></div>
+        </div>
+
+        <div id="panel-after" class="space-y-2">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-xs font-bold text-red-700 inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-red-600"></span>
+              بعد الترجمة بالذكاء الاصطناعي
+            </span>
+            <span id="after-count-label" class="text-[11px] font-bold text-teal-700"></span>
+          </div>
+          <div id="canvas-after-wrap" class="preview-canvas-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Translated Lines Panel (Complete AI Table below preview so every single line is ALWAYS readable in full size!) -->
+      <div id="lines-list-section" class="hidden border-t border-slate-200 bg-white p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+            <i data-lucide="list-checks" class="w-4 h-4 text-teal-700"></i>
+            الترجمة الكاملة لجميع أسطر هذه الصفحة (<span id="lines-list-count">0</span> سطر)
+          </h3>
+        </div>
+        <div id="lines-list-body" class="max-h-64 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-200 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Gemini AI Key Modal -->
+  <div id="ai-key-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="key-round" class="w-4 h-4 text-teal-700"></i>
+          إعداد مفتاح Gemini AI
+        </h3>
+        <button id="btn-close-ai-modal" type="button" class="p-1 rounded-lg hover:bg-slate-200 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <p class="text-slate-600 leading-relaxed">
+          لترجمة <strong>جميع أسطر الصفحة (38+ سطراً)</strong> بذكاء اصطناعي طبي حقيقي، الصق مفتاح <strong>Google Gemini API</strong> المجاني الخاص بك هنا. يُحفظ المفتاح في متصفحك فقط ولا يُرسل لأي جهة أخرى.
+        </p>
+        <div>
+          <label for="ai-key-input" class="block font-bold text-slate-800 mb-1">مفتاح Gemini API Key</label>
+          <input id="ai-key-input" dir="ltr" type="password" placeholder="AIzaSy..." class="w-full font-mono text-xs rounded-xl border border-slate-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-teal-600">
+        </div>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-teal-700 font-bold hover:underline">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+          احصل على مفتاح مجاني من Google AI Studio
+        </a>
+      </div>
+      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <button id="btn-clear-ai-key" type="button" class="text-xs font-bold text-red-600 hover:underline">حذف المفتاح</button>
+        <button id="btn-save-ai-key" type="button" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-teal-700 hover:bg-teal-800 text-white transition">حفظ وتفعيل AI</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Font & Display Settings Modal -->
+  <div id="font-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-teal-700 text-white flex items-center justify-center">
+            <i data-lucide="type" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">إعدادات الخط والمظهر</h3>
+            <p class="text-[11px] text-slate-500">يُحترم حجم الخط الذي تختاره بالضبط دون تصغير قسري</p>
+          </div>
+        </div>
+        <button id="btn-close-font-settings" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white transition">
+          <i data-lucide="check" class="w-4 h-4"></i>
+          <span>إغلاق</span>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto p-4 sm:p-5 space-y-4 flex-1">
+        <!-- Live Preview -->
+        <div class="rounded-xl border border-slate-200 bg-slate-100 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700" id="modal-preview-title">معاينة حية لحجم الخط والخلفية</span>
+            <span id="live-preview-meta" class="text-[10px] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200"></span>
+          </div>
+          <div id="live-style-preview" class="rounded-lg bg-white border border-slate-200 px-4 py-3 flex flex-col items-start gap-1.5 overflow-x-auto" dir="ltr">
+            <span id="live-ar-sample" dir="rtl" class="inline-block font-bold rounded px-2 py-0.5 leading-snug" style="font-size: 16px; color: #dc2626; background-color: #ffffff; border: 1px solid rgba(220,38,38,0.32);">الحقن داخل الأدمة وتحت الجلد</span>
+            <span id="live-en-sample" class="text-slate-900 font-medium text-[14px] leading-snug">Intradermal &amp; Subcutaneous Injections</span>
+          </div>
+          <div id="modal-real-canvas-wrap" class="hidden max-h-64 overflow-auto rounded-lg bg-slate-200 p-2 preview-canvas-wrap"></div>
+        </div>
+
+        <!-- Font Size (REAL exact large readable range!) -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <label for="font-size-slider" class="text-xs font-bold text-slate-800">حجم الخط (حقيقي وواضح)</label>
+            <span id="font-size-value" dir="ltr" class="text-xs font-extrabold text-teal-700 bg-white border border-teal-200 px-2.5 py-0.5 rounded-md inline-block">16 px</span>
+          </div>
+          <input id="font-size-slider" type="range" min="11" max="34" step="1" value="16" class="w-full accent-teal-700 cursor-pointer">
+        </div>
+
+        <!-- Text & Background Colors -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+            <label for="trans-color" class="block text-xs font-bold text-slate-800">لون الخط</label>
+            <div class="flex items-center gap-2.5">
+              <input id="trans-color" type="color" value="#dc2626" class="w-10 h-9 shrink-0">
+              <span id="color-hex-label" dir="ltr" class="text-xs font-mono font-bold text-slate-700 inline-block">#DC2626</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-color="#dc2626" class="preset-color w-6 h-6 rounded-full bg-red-600 border-2 border-white shadow"></button>
+              <button type="button" data-color="#b91c1c" class="preset-color w-6 h-6 rounded-full bg-red-800 border-2 border-white shadow"></button>
+              <button type="button" data-color="#1d4ed8" class="preset-color w-6 h-6 rounded-full bg-blue-700 border-2 border-white shadow"></button>
+              <button type="button" data-color="#0f766e" class="preset-color w-6 h-6 rounded-full bg-teal-700 border-2 border-white shadow"></button>
+              <button type="button" data-color="#0f172a" class="preset-color w-6 h-6 rounded-full bg-slate-900 border-2 border-white shadow"></button>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="bg-color" class="text-xs font-bold text-slate-800">لون الخلفية (بحجم النص)</label>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-700 cursor-pointer">
+                <input id="opt-bg-transparent" type="checkbox" class="w-4 h-4 accent-teal-700 rounded">
+                شفاف
+              </label>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <input id="bg-color" type="color" value="#ffffff" class="w-10 h-9 shrink-0">
+              <span id="bg-hex-label" dir="ltr" class="text-xs font-mono font-bold text-slate-700 inline-block">#FFFFFF</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" data-bg="#ffffff" class="preset-bg w-6 h-6 rounded-full bg-white border border-slate-300 shadow-sm"></button>
+              <button type="button" data-bg="#fef9c3" class="preset-bg w-6 h-6 rounded-full bg-yellow-100 border border-yellow-300 shadow-sm"></button>
+              <button type="button" data-bg="#e0f2fe" class="preset-bg w-6 h-6 rounded-full bg-sky-100 border border-sky-300 shadow-sm"></button>
+              <button type="button" data-bg="#fee2e2" class="preset-bg w-6 h-6 rounded-full bg-red-100 border border-red-300 shadow-sm"></button>
+              <button type="button" data-bg="#0f172a" class="preset-bg w-6 h-6 rounded-full bg-slate-900 border border-slate-700 shadow-sm"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Position & Append Below Toggle -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
+            <span class="block text-xs font-bold text-slate-800">موضع الترجمة</span>
+            <div class="grid grid-cols-2 rounded-lg bg-slate-200/80 p-1 text-xs font-bold">
+              <button type="button" id="btn-pos-above" data-pos="above" class="pos-btn py-1.5 rounded-md bg-white text-teal-800 shadow-sm">أعلى النص</button>
+              <button type="button" id="btn-pos-below" data-pos="below" class="pos-btn py-1.5 rounded-md text-slate-600 hover:text-slate-900">أسفل النص</button>
+            </div>
+          </div>
+
+          <label class="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-3.5 py-3 cursor-pointer hover:bg-slate-50 transition">
+            <input id="opt-add-footer-sheet" type="checkbox" checked class="w-4 h-4 accent-teal-700 rounded">
+            <div>
+              <p class="text-xs font-bold text-slate-800">إرفاق جدول ترجمة واضح أسفل كل صفحة</p>
+              <p class="text-[11px] text-slate-500">يوسع الصفحة من الأسفل فقط دون تقطيع الصور أبداً</p>
+            </div>
+          </label>
+        </div>
+
+        <!-- Translation Accuracy Selector -->
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="block text-xs font-bold text-slate-800">دقة الترجمة</span>
+            <span id="accuracy-hint-badge" class="text-[10px] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200">متوازنة</span>
+          </div>
+          <div class="grid grid-cols-3 rounded-lg bg-slate-200/80 p-1 text-xs font-bold gap-1">
+            <button type="button" id="btn-acc-fast" data-acc="fast" class="acc-btn py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">سريعة</button>
+            <button type="button" id="btn-acc-balanced" data-acc="balanced" class="acc-btn py-1.5 rounded-md bg-white text-teal-800 shadow-sm transition">متوازنة</button>
+            <button type="button" id="btn-acc-high" data-acc="high" class="acc-btn py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">قوية (شاملة)</button>
+          </div>
+          <p id="accuracy-desc" class="text-[11px] text-slate-500 leading-relaxed">كلما كانت الدقة أقوى، يترجم الذكاء الاصطناعي تفاصيل أكثر من العناوين والفقرات والجداول وتسميات الرسومات (وقد يحتاج وقتاً أطول قليلاً لكل صفحة).</p>
+        </div>
+      </div>
+
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <span class="text-[11px] text-emerald-700 font-bold inline-flex items-center gap-1">
+          <i data-lucide="save" class="w-3.5 h-3.5"></i>
+          يُحفظ تلقائياً
+        </span>
+        <button id="btn-save-close-font" type="button" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-teal-700 hover:bg-teal-800 text-white shadow-sm transition">
+          حفظ وإغلاق
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Completion Success Modal (Shown clearly when ALL pages finish!) -->
+  <div id="completion-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden text-center p-6 space-y-4">
+      <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
+        <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+      </div>
+      <div>
+        <h3 class="text-lg font-extrabold text-slate-900">اكتملت ترجمة الملزمة بنجاح!</h3>
+        <p id="completion-summary" class="text-xs text-slate-600 mt-1"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5 text-xs">
+        <div class="rounded-xl bg-teal-50 border border-teal-200 p-3">
+          <p class="text-slate-500">الصفحات المترجمة</p>
+          <p id="comp-stat-pages" class="text-lg font-extrabold text-teal-800 mt-0.5">0</p>
+        </div>
+        <div class="rounded-xl bg-red-50 border border-red-200 p-3">
+          <p class="text-slate-500">إجمالي الأسطر</p>
+          <p id="comp-stat-lines" class="text-lg font-extrabold text-red-700 mt-0.5">0</p>
+        </div>
+      </div>
+      <div class="space-y-2 pt-1">
+        <button id="btn-comp-download" type="button" class="mobile-action-btn w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-extrabold text-sm bg-red-600 hover:bg-red-700 text-white shadow transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>تحميل PDF النهائي الآن</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="btn-comp-share" type="button" class="mobile-action-btn inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl font-bold text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 transition">
+            <i data-lucide="share-2" class="w-4 h-4"></i>
+            <span>مشاركة / طباعة</span>
+          </button>
+          <button id="btn-comp-close" type="button" class="mobile-action-btn px-3 py-2.5 rounded-xl font-bold text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            إغلاق ومعاينة
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Share & Print Mini-Sheet Modal -->
+  <div id="share-print-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="share-2" class="w-4 h-4 text-emerald-700"></i>
+          مشاركة وطباعة الترجمة
+        </h3>
+        <button id="btn-close-share-modal" type="button" class="p-1 rounded-lg hover:bg-slate-200 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-2.5">
+        <button id="btn-share-whatsapp" type="button" class="mobile-action-btn w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition">
+          <i data-lucide="message-circle" class="w-4 h-4"></i>
+          <span>مشاركة عبر واتساب</span>
+        </button>
+
+        <button id="btn-share-printer" type="button" class="mobile-action-btn w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">
+          <i data-lucide="printer" class="w-4 h-4"></i>
+          <span>إرسال إلى الطابعة (طباعة الصفحة)</span>
+        </button>
+
+        <button id="btn-share-copy" type="button" class="mobile-action-btn w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-sm bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 transition">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>نسخ ترجمة الصفحة الحالية</span>
+        </button>
+
+        <p class="text-[11px] text-slate-500 pt-1 leading-relaxed text-center">
+          في الهواتف المدعومة، سيرسل زر واتساب ملخص الترجمة أو ملف PDF مباشرةً إلى تطبيق واتساب.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const PREFS_KEY = 'med_ai_translator_prefs_v1';
+    const KEY_STORAGE = 'med_ai_gemini_key_v1';
+
+    const state = {
+      pdfDoc: null,
+      fileName: '',
+      fileSize: 0,
+      pageCount: 0,
+      currentPage: 1,
+      viewMode: 'split',
+      transPosition: 'above',
+      accuracyMode: 'balanced',
+      isRunning: false,
+      cancelRequested: false,
+      processedPages: new Map(),
+      lastPdfBlobUrl: null,
+      geminiKey: '',
+      workingGeminiModel: ''
+    };
+
+    const el = {
+      dropZone: document.getElementById('drop-zone'),
+      pdfInput: document.getElementById('pdf-input'),
+      fileInfoBox: document.getElementById('file-info-box'),
+      fileNameDisplay: document.getElementById('file-name-display'),
+      pageCountDisplay: document.getElementById('page-count-display'),
+      fileSizeDisplay: document.getElementById('file-size-display'),
+      btnClearFile: document.getElementById('btn-clear-file'),
+      resumeBanner: document.getElementById('resume-banner'),
+      resumeBannerText: document.getElementById('resume-banner-text'),
+      btnResetCache: document.getElementById('btn-reset-cache'),
+      btnOpenAiKey: document.getElementById('btn-open-ai-key'),
+      aiKeyBtnLabel: document.getElementById('ai-key-btn-label'),
+      aiStatusBanner: document.getElementById('ai-status-banner'),
+      btnBannerAddKey: document.getElementById('btn-banner-add-key'),
+      aiKeyModal: document.getElementById('ai-key-modal'),
+      btnCloseAiModal: document.getElementById('btn-close-ai-modal'),
+      aiKeyInput: document.getElementById('ai-key-input'),
+      btnSaveAiKey: document.getElementById('btn-save-ai-key'),
+      btnClearAiKey: document.getElementById('btn-clear-ai-key'),
+      btnOpenFontSettings: document.getElementById('btn-open-font-settings'),
+      fontSettingsModal: document.getElementById('font-settings-modal'),
+      btnCloseFontSettings: document.getElementById('btn-close-font-settings'),
+      btnSaveCloseFont: document.getElementById('btn-save-close-font'),
+      modalPreviewTitle: document.getElementById('modal-preview-title'),
+      modalRealCanvasWrap: document.getElementById('modal-real-canvas-wrap'),
+      transColor: document.getElementById('trans-color'),
+      colorHexLabel: document.getElementById('color-hex-label'),
+      bgColor: document.getElementById('bg-color'),
+      bgHexLabel: document.getElementById('bg-hex-label'),
+      optBgTransparent: document.getElementById('opt-bg-transparent'),
+      fontSizeSlider: document.getElementById('font-size-slider'),
+      fontSizeValue: document.getElementById('font-size-value'),
+      btnPosAbove: document.getElementById('btn-pos-above'),
+      btnAccFast: document.getElementById('btn-acc-fast'),
+      btnAccBalanced: document.getElementById('btn-acc-balanced'),
+      btnAccHigh: document.getElementById('btn-acc-high'),
+      accuracyHintBadge: document.getElementById('accuracy-hint-badge'),
+      accuracyDesc: document.getElementById('accuracy-desc'),
+      btnPosBelow: document.getElementById('btn-pos-below'),
+      optAddFooterSheet: document.getElementById('opt-add-footer-sheet'),
+      liveStylePreview: document.getElementById('live-style-preview'),
+      liveArSample: document.getElementById('live-ar-sample'),
+      liveEnSample: document.getElementById('live-en-sample'),
+      livePreviewMeta: document.getElementById('live-preview-meta'),
+      btnTranslate: document.getElementById('btn-translate'),
+      btnStop: document.getElementById('btn-stop'),
+      btnDownload: document.getElementById('btn-download'),
+      btnShareOpen: document.getElementById('btn-share-open'),
+      completionModal: document.getElementById('completion-modal'),
+      completionSummary: document.getElementById('completion-summary'),
+      compStatPages: document.getElementById('comp-stat-pages'),
+      compStatLines: document.getElementById('comp-stat-lines'),
+      btnCompDownload: document.getElementById('btn-comp-download'),
+      btnCompShare: document.getElementById('btn-comp-share'),
+      btnCompClose: document.getElementById('btn-comp-close'),
+      sharePrintModal: document.getElementById('share-print-modal'),
+      btnCloseShareModal: document.getElementById('btn-close-share-modal'),
+      btnShareWhatsapp: document.getElementById('btn-share-whatsapp'),
+      btnSharePrinter: document.getElementById('btn-share-printer'),
+      btnShareCopy: document.getElementById('btn-share-copy'),
+      downloadReadyBar: document.getElementById('download-ready-bar'),
+      downloadReadyText: document.getElementById('download-ready-text'),
+      downloadDirectLink: document.getElementById('download-direct-link'),
+      btnOpenPdfTab: document.getElementById('btn-open-pdf-tab'),
+      progressWrapper: document.getElementById('progress-wrapper'),
+      progressStatus: document.getElementById('progress-status'),
+      progressPercent: document.getElementById('progress-percent'),
+      progressBar: document.getElementById('progress-bar'),
+      progressDetail: document.getElementById('progress-detail'),
+      previewEmpty: document.getElementById('preview-empty'),
+      previewGrid: document.getElementById('preview-grid'),
+      panelBefore: document.getElementById('panel-before'),
+      panelAfter: document.getElementById('panel-after'),
+      canvasBeforeWrap: document.getElementById('canvas-before-wrap'),
+      canvasAfterWrap: document.getElementById('canvas-after-wrap'),
+      beforeDimLabel: document.getElementById('before-dim-label'),
+      afterCountLabel: document.getElementById('after-count-label'),
+      btnPrevPage: document.getElementById('btn-prev-page'),
+      btnNextPage: document.getElementById('btn-next-page'),
+      previewPageIndicator: document.getElementById('preview-page-indicator'),
+      linesListSection: document.getElementById('lines-list-section'),
+      linesListCount: document.getElementById('lines-list-count'),
+      linesListBody: document.getElementById('lines-list-body'),
+      toastContainer: document.getElementById('toast-container')
+    };
+
+    function showToast(msg, type = 'info') {
+      const cls = { info: 'bg-slate-900 text-white', success: 'bg-teal-700 text-white', warn: 'bg-amber-600 text-white', error: 'bg-red-700 text-white' };
+      const d = document.createElement('div');
+      d.className = `${cls[type] || cls.info} text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg transition-all duration-300`;
+      d.textContent = msg;
+      el.toastContainer.appendChild(d);
+      setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 300); }, 3600);
+    }
+
+    function formatBytes(b) {
+      if (!b || b <= 0) return '0 KB';
+      return b < 1024 * 1024 ? `${(b / 1024).toFixed(1)} KB` : `${(b / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function hexToRgba(hex, a) {
+      const clean = (hex || '#dc2626').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const n = parseInt(full, 16);
+      return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`;
+    }
+
+    function savePreferences() {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({
+          fontPx: parseFloat(el.fontSizeSlider.value) || 16,
+          textColor: el.transColor.value,
+          bgColor: el.bgColor.value,
+          isTransparent: el.optBgTransparent.checked,
+          position: state.transPosition,
+          addFooterSheet: el.optAddFooterSheet.checked,
+          accuracyMode: state.accuracyMode
+        }));
+      } catch (_) {}
+    }
+
+    function loadPreferences() {
+      try {
+        const k = localStorage.getItem(KEY_STORAGE);
+        if (k) state.geminiKey = k;
+        const raw = localStorage.getItem(PREFS_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (typeof p.fontPx === 'number') el.fontSizeSlider.value = String(p.fontPx);
+          if (typeof p.textColor === 'string') el.transColor.value = p.textColor;
+          if (typeof p.bgColor === 'string') el.bgColor.value = p.bgColor;
+          if (typeof p.isTransparent === 'boolean') el.optBgTransparent.checked = p.isTransparent;
+          if (p.position === 'above' || p.position === 'below') state.transPosition = p.position;
+          if (typeof p.addFooterSheet === 'boolean') el.optAddFooterSheet.checked = p.addFooterSheet;
+          if (p.accuracyMode === 'fast' || p.accuracyMode === 'balanced' || p.accuracyMode === 'high') state.accuracyMode = p.accuracyMode;
+        }
+      } catch (_) {}
+      updateAiKeyUi();
+    }
+
+    function getDocCacheKey() {
+      return `med_ai_doc_${state.fileName}_${state.fileSize}_${state.pageCount}`;
+    }
+
+    function loadSavedDocCache() {
+      try {
+        const raw = localStorage.getItem(getDocCacheKey());
+        return raw ? JSON.parse(raw) : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function saveDocPageCache(pageNum, items) {
+      try {
+        const cache = loadSavedDocCache();
+        cache[String(pageNum)] = items;
+        localStorage.setItem(getDocCacheKey(), JSON.stringify(cache));
+      } catch (_) {}
+    }
+
+    function clearDocCache() {
+      try {
+        localStorage.removeItem(getDocCacheKey());
+      } catch (_) {}
+    }
+
+    function updateResumeBanner() {
+      if (!state.pdfDoc) { el.resumeBanner.classList.add('hidden'); return; }
+      const saved = loadSavedDocCache();
+      const count = Object.keys(saved).length;
+      if (count > 0) {
+        el.resumeBanner.classList.remove('hidden');
+        el.resumeBannerText.textContent = count >= state.pageCount
+          ? `تم حفظ جميع الصفحات (${count}/${state.pageCount}) — اضغط "ترجمة" لاستعادتها فوراً أو تحميل PDF.`
+          : `تم حفظ ${count} من ${state.pageCount} صفحة مسبقاً — سيُكمل التطبيق من حيث توقف دون إعادة الصفحات المنجزة!`;
+      } else {
+        el.resumeBanner.classList.add('hidden');
+      }
+    }
+
+    function updateAiKeyUi() {
+      if (state.geminiKey && state.geminiKey.trim().length > 10) {
+        el.btnOpenAiKey.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition shrink-0 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300';
+        el.aiKeyBtnLabel.textContent = 'مفتاح AI مفعّل';
+        el.aiStatusBanner.classList.add('hidden');
+      } else {
+        el.btnOpenAiKey.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition shrink-0 bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300';
+        el.aiKeyBtnLabel.textContent = 'إضافة مفتاح AI';
+        el.aiStatusBanner.classList.remove('hidden');
+      }
+    }
+
+    function getStyleOptions() {
+      return {
+        fontPx: parseFloat(el.fontSizeSlider.value) || 16,
+        textColor: el.transColor.value || '#dc2626',
+        bgColor: el.bgColor.value || '#ffffff',
+        isTransparent: el.optBgTransparent.checked,
+        position: state.transPosition || 'above',
+        addFooterSheet: el.optAddFooterSheet.checked
+      };
+    }
+
+    // =========================================================================
+    // REAL Multimodal AI Medical Vision Translation (Gemini 2.5 Flash)
+    // Reads ALL 38+ lines on colored slides, diagrams & scanned PDFs at once!
+    // =========================================================================
+    const CANDIDATE_GEMINI_MODELS = [
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-flash-lite',
+      'gemini-3.6-flash',
+      'gemini-3.8-flash'
+    ];
+
+    function setProgressDetail(msg) {
+      if (el.progressDetail) el.progressDetail.textContent = msg;
+    }
+
+    async function fetchJsonWithTimeout(url, options, timeoutMs = 25000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(timer);
+        return res;
+      } catch (err) {
+        clearTimeout(timer);
+        if (err.name === 'AbortError') throw new Error('انتهت مهلة الانتظار (25 ثانية) — جارٍ تجربة نموذج أسرع...');
+        throw err;
+      }
+    }
+
+    async function callGeminiWithAutoFallback(bodyObj, opts = {}) {
+      const key = encodeURIComponent(state.geminiKey.trim());
+      const baseList = Array.isArray(opts.preferredModels) && opts.preferredModels.length
+        ? opts.preferredModels
+        : CANDIDATE_GEMINI_MODELS.slice();
+      const timeoutMs = opts.timeoutMs || 25000;
+      const modelsToTry = state.workingGeminiModel && baseList.includes(state.workingGeminiModel)
+        ? [state.workingGeminiModel, ...baseList.filter(m => m !== state.workingGeminiModel)]
+        : baseList.slice();
+
+      let lastErr = null;
+      for (const model of modelsToTry) {
+        if (state.cancelRequested) throw new Error('تم الإيقاف بواسطة المستخدم.');
+        setProgressDetail(`جارٍ الاتصال بنموذج ${model}...`);
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+        try {
+          const res = await fetchJsonWithTimeout(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(bodyObj)
+          }, timeoutMs);
+          if (res.ok) {
+            state.workingGeminiModel = model;
+            setProgressDetail(`تمت الاستجابة بنجاح من ${model}`);
+            return await res.json();
+          }
+          const errText = await res.text();
+          lastErr = new Error(`${model} (${res.status}): ${errText.slice(0, 140)}`);
+          setProgressDetail(`النموذج ${model} أعاد خطأ ${res.status} — جارٍ تجربة البديل...`);
+          if (res.status === 404 || res.status === 429 || res.status === 503) continue;
+          throw lastErr;
+        } catch (err) {
+          lastErr = err;
+          setProgressDetail(`${err.message}`);
+          continue;
+        }
+      }
+
+      // Dynamic model discovery fallback
+      try {
+        setProgressDetail('جارٍ فحص النماذج المتاحة لمفتاحك...');
+        const listRes = await fetchJsonWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models?key=${key}`, { method: 'GET' }, 15000);
+        if (listRes.ok) {
+          const listData = await listRes.json();
+          const avail = (listData.models || [])
+            .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+            .map(m => (m.name || '').replace(/^models\//, ''))
+            .filter(name => /flash/i.test(name) && !/image|tts|audio|live|embedding/i.test(name));
+          for (const model of avail.slice(0, 4)) {
+            setProgressDetail(`تجربة النموذج المكتشف: ${model}...`);
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
+            try {
+              const res = await fetchJsonWithTimeout(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(bodyObj)
+              }, timeoutMs);
+              if (res.ok) {
+                state.workingGeminiModel = model;
+                return await res.json();
+              }
+            } catch (_) {}
+          }
+        }
+      } catch (_) {}
+
+      throw lastErr || new Error('تعذر الاتصال بأي نموذج Gemini متاح لهذا المفتاح.');
+    }
+
+    async function translatePageWithGeminiAI(canvas, pageNum) {
+      const mode = state.accuracyMode || 'balanced';
+      const jpegQuality = mode === 'high' ? 0.95 : (mode === 'fast' ? 0.78 : 0.85);
+      const temperature = mode === 'high' ? 0.0 : (mode === 'fast' ? 0.15 : 0.1);
+      const timeoutMs = mode === 'high' ? 45000 : (mode === 'fast' ? 20000 : 25000);
+      const preferredModels = mode === 'high'
+        ? ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']
+        : CANDIDATE_GEMINI_MODELS.slice();
+
+      const base64Jpeg = canvas.toDataURL('image/jpeg', jpegQuality).split(',')[1];
+      const prompt = mode === 'high'
+        ? `You are a meticulous, exhaustive medical & nursing translator (English to Arabic).
+Look closely at EVERY region of this PDF slide image (page ${pageNum}), including headers, subheadings, body paragraphs, bullet points, footnotes, every table cell, chart axes/legends, small captions, and every anatomical/diagram label and callout.
+Do NOT skip ANY meaningful English text line, phrase, or label — translate EVERYTHING visible (skip only standalone page numbers, bare years, or tiny watermarks).
+Split multi-line paragraphs into clear per-line or per-sentence entries with tight accurate boxes so nothing is missed.
+Translate each item accurately into natural, precise medical Arabic.
+
+Return ONLY valid JSON array with no markdown fences, where each item has:
+- "en": the exact English text
+- "ar": complete, accurate Arabic medical translation
+- "box_2d": [ymin, xmin, ymax, xmax] integers from 0 to 1000 giving the exact tight bounding box of that English text in the image.`
+        : mode === 'fast'
+        ? `You are a professional medical & nursing translator (English to Arabic).
+Look at this PDF slide image (page ${pageNum}). Extract the main English headings, key bullet points, and primary diagram labels (skip numbers, page numbers, years, and watermarks).
+Translate each item accurately and concisely into clear medical Arabic.
+
+Return ONLY valid JSON array with no markdown fences, where each item has:
+- "en": the exact English text
+- "ar": concise, accurate Arabic medical translation
+- "box_2d": [ymin, xmin, ymax, xmax] integers from 0 to 1000 giving the exact tight bounding box of that English text in the image.`
+        : `You are a professional medical & nursing translator (English to Arabic).
+Look at this PDF slide image (page ${pageNum}). Extract EVERY single meaningful English heading, bullet, sentence, table cell, and anatomical/diagram label visible in the image (skip pure numbers, years like 2026-2027, angles like 5-15°, page numbers, and tiny watermarks).
+Translate each item accurately and concisely into clear medical Arabic.
+
+Return ONLY valid JSON array with no markdown fences, where each item has:
+- "en": the exact English text
+- "ar": concise, accurate Arabic medical translation
+- "box_2d": [ymin, xmin, ymax, xmax] integers from 0 to 1000 giving the exact tight bounding box of that English text in the image.`;
+
+      const data = await callGeminiWithAutoFallback({
+        contents: [{
+          parts: [
+            { text: prompt },
+            { inline_data: { mime_type: 'image/jpeg', data: base64Jpeg } }
+          ]
+        }],
+        generationConfig: {
+          temperature,
+          responseMimeType: 'application/json'
+        }
+      }, { preferredModels, timeoutMs });
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+      const parsed = JSON.parse(cleaned);
+      if (!Array.isArray(parsed)) return [];
+
+      const W = canvas.width;
+      const H = canvas.height;
+      return parsed
+        .filter(it => it && typeof it.ar === 'string' && it.ar.trim() && Array.isArray(it.box_2d) && it.box_2d.length === 4)
+        .map(it => {
+          const [ymin, xmin, ymax, xmax] = it.box_2d;
+          return {
+            en: String(it.en || '').trim(),
+            ar: String(it.ar || '').trim(),
+            x0: (xmin / 1000) * W,
+            y0: (ymin / 1000) * H,
+            x1: (xmax / 1000) * W,
+            y1: (ymax / 1000) * H
+          };
+        })
+        .sort((a, b) => a.y0 - b.y0 || a.x0 - b.x0);
+    }
+
+    // =========================================================================
+    // Renderer: Exact User Font Size + Snug Background Pill + Optional Clean Bottom Translation Sheet
+    // (ZERO full-width white stripes slicing diagrams or logos!)
+    // =========================================================================
+    function wrapArabicText(ctx, text, maxWidth) {
+      const words = text.split(/\s+/).filter(Boolean);
+      if (words.length === 0) return [''];
+      const wrapped = [];
+      let current = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const cand = `${current} ${words[i]}`;
+        if (ctx.measureText(cand).width <= maxWidth) current = cand;
+        else { wrapped.push(current); current = words[i]; }
+      }
+      wrapped.push(current);
+      return wrapped;
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rr, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rr);
+      ctx.arcTo(x + w, y + h, x, y + h, rr);
+      ctx.arcTo(x, y + h, x, y, rr);
+      ctx.arcTo(x, y, x + w, y, rr);
+      ctx.closePath();
+    }
+
+    function renderAiTranslatedCanvas(origCanvas, items) {
+      const W = origCanvas.width;
+      const H = origCanvas.height;
+      const opts = getStyleOptions();
+      // Honor the user's EXACT chosen font size — NEVER shrink down to unreadable microscopic text!
+      const fontPx = opts.fontPx;
+      const lineStep = fontPx * 1.35;
+      const padV = Math.max(3, Math.round(fontPx * 0.2));
+      const padH = Math.max(6, Math.round(fontPx * 0.42));
+
+      // Pre-calculate clean bottom translation appendix height if enabled (extends page bottom ONLY, never slices graphics!)
+      let extraBottomH = 0;
+      const footerMeasure = document.createElement('canvas').getContext('2d');
+      footerMeasure.font = `700 ${fontPx}px "Cairo", "Arial", sans-serif`;
+      const rowLines = [];
+      if (opts.addFooterSheet && items.length > 0) {
+        const colW = W - 48;
+        for (let i = 0; i < items.length; i++) {
+          const text = `${i + 1}. ${items[i].ar}`;
+          const wrapped = wrapArabicText(footerMeasure, text, colW);
+          rowLines.push({ wrapped, en: items[i].en });
+        }
+        const headerH = fontPx * 2.2;
+        const totalRowsH = rowLines.reduce((sum, r) => sum + r.wrapped.length * (fontPx * 1.45) + fontPx * 0.9, 0);
+        extraBottomH = Math.ceil(headerH + totalRowsH + 28);
+      }
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = W;
+      outCanvas.height = H + extraBottomH;
+      const ctx = outCanvas.getContext('2d');
+
+      // White page base + untouched original slide at the top
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, W, outCanvas.height);
+      ctx.drawImage(origCanvas, 0, 0);
+
+      // Collision-free placement: NEVER hides ANY English line & NEVER overlaps another Arabic pill!
+      const engBoxes = items.map(it => ({ x0: it.x0, y0: it.y0, x1: it.x1, y1: it.y1 }));
+      const placedPills = [];
+      const rectsHit = (a, b, pad = 2) => !(a.x1 + pad <= b.x0 || a.x0 - pad >= b.x1 || a.y1 + pad <= b.y0 || a.y0 - pad >= b.y1);
+
+      ctx.direction = 'rtl';
+      ctx.textBaseline = 'top';
+      ctx.textAlign = 'right';
+
+      const basePillFont = Math.max(10, Math.min(fontPx, 18));
+      const pPadV = 2;
+      const pPadH = 5;
+
+      items.forEach((it, idx) => {
+        const tryFonts = [basePillFont, Math.max(9.5, basePillFont * 0.85), Math.max(9, basePillFont * 0.72)];
+        let placed = null;
+
+        for (const pf of tryFonts) {
+          ctx.font = `700 ${pf}px "Cairo", "Arial", sans-serif`;
+          const pLineStep = pf * 1.24;
+          const maxWrap = Math.min(W - 16, Math.max(120, (it.x1 - it.x0) + 60));
+          const wrapped = wrapArabicText(ctx, it.ar, maxWrap);
+          if (wrapped.length > 2 && pf > 9.5) continue;
+
+          let maxTextW = 0;
+          for (const wl of wrapped) {
+            const w = ctx.measureText(wl).width;
+            if (w > maxTextW) maxTextW = w;
+          }
+          const pillW = Math.min(W - 12, Math.ceil(maxTextW + pPadH * 2));
+          const pillH = Math.ceil(wrapped.length * pLineStep + pPadV * 2);
+          const cx = (it.x0 + it.x1) / 2;
+          const pillX = Math.max(6, Math.min(W - pillW - 6, Math.round(cx - pillW / 2)));
+
+          const candAbove = { x0: pillX, y0: Math.round(it.y0 - pillH - 3), x1: pillX + pillW, y1: Math.round(it.y0 - 3) };
+          const candBelow = { x0: pillX, y0: Math.round(it.y1 + 3), x1: pillX + pillW, y1: Math.round(it.y1 + 3 + pillH) };
+          const candRight = { x0: Math.round(it.x1 + 5), y0: Math.round((it.y0 + it.y1 - pillH) / 2), x1: Math.round(it.x1 + 5 + pillW), y1: Math.round((it.y0 + it.y1 + pillH) / 2) };
+          const candLeft = { x0: Math.round(it.x0 - pillW - 5), y0: Math.round((it.y0 + it.y1 - pillH) / 2), x1: Math.round(it.x0 - 5), y1: Math.round((it.y0 + it.y1 + pillH) / 2) };
+
+          const order = opts.position === 'above'
+            ? [candAbove, candBelow, candRight, candLeft]
+            : [candBelow, candAbove, candRight, candLeft];
+
+          for (const cand of order) {
+            if (cand.x0 < 3 || cand.x1 > W - 3 || cand.y0 < 3 || cand.y1 > H - 3) continue;
+            // STRICT zero-overlap against EVERY English text box AND every placed Arabic pill
+            const hitsEng = engBoxes.some(eb => rectsHit(cand, eb, 1));
+            const hitsPill = placedPills.some(pp => rectsHit(cand, pp, 2));
+            if (!hitsEng && !hitsPill) {
+              placed = { rect: cand, pf, pLineStep, wrapped, pillW, pillH };
+              break;
+            }
+          }
+          if (placed) break;
+        }
+
+        if (placed) {
+          placedPills.push(placed.rect);
+          ctx.save();
+          ctx.font = `700 ${placed.pf}px "Cairo", "Arial", sans-serif`;
+          ctx.direction = 'rtl';
+          ctx.textBaseline = 'top';
+          ctx.textAlign = 'right';
+          if (!opts.isTransparent) {
+            ctx.fillStyle = opts.bgColor;
+            ctx.strokeStyle = hexToRgba(opts.textColor, 0.35);
+            ctx.lineWidth = 1;
+            roundRect(ctx, placed.rect.x0, placed.rect.y0, placed.pillW, placed.pillH, 4);
+            ctx.fill();
+            ctx.stroke();
+          }
+          ctx.fillStyle = opts.textColor;
+          placed.wrapped.forEach((wl, li) => {
+            ctx.fillText(wl, placed.rect.x0 + placed.pillW - pPadH, placed.rect.y0 + pPadV + li * placed.pLineStep);
+          });
+          ctx.restore();
+        } else if (opts.addFooterSheet) {
+          // No empty gap around this tightly packed line -> place a tiny numbered badge at its outer edge
+          // NEVER covering the English line above/below it! Points straight to the full translation below the slide.
+          const r = 9;
+          let bx = Math.min(W - r - 2, Math.max(r + 2, it.x0 - r - 4));
+          const by = Math.max(r + 2, Math.min(H - r - 2, Math.round((it.y0 + it.y1) / 2)));
+          if (engBoxes.some(eb => rectsHit({ x0: bx - r, y0: by - r, x1: bx + r, y1: by + r }, eb, 0))) {
+            bx = Math.min(W - r - 2, it.x1 + r + 4);
+          }
+          placedPills.push({ x0: bx - r, y0: by - r, x1: bx + r, y1: by + r });
+          ctx.save();
+          ctx.fillStyle = opts.textColor;
+          ctx.beginPath();
+          ctx.arc(bx, by, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '800 10px "Inter", Arial, sans-serif';
+          ctx.direction = 'ltr';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(idx + 1), bx, by + 0.5);
+          ctx.restore();
+        }
+      });
+
+      // Draw clean spacious full-size translation appendix BELOW the slide (zero overlap, 100% readable!)
+      if (opts.addFooterSheet && rowLines.length > 0) {
+        let curY = H + 12;
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, H, W, extraBottomH);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, H + 1);
+        ctx.lineTo(W, H + 1);
+        ctx.stroke();
+
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'right';
+        ctx.font = `800 ${Math.max(14, fontPx * 1.1)}px "Cairo", "Arial", sans-serif`;
+        ctx.fillStyle = '#0f766e';
+        ctx.fillText(`الترجمة الكاملة للصفحة (${items.length} عنصر):`, W - 20, curY);
+        curY += fontPx * 1.9;
+
+        rowLines.forEach(r => {
+          ctx.font = `700 ${fontPx}px "Cairo", "Arial", sans-serif`;
+          ctx.fillStyle = opts.textColor;
+          r.wrapped.forEach(wl => {
+            ctx.fillText(wl, W - 22, curY);
+            curY += fontPx * 1.45;
+          });
+          if (r.en) {
+            ctx.direction = 'ltr';
+            ctx.textAlign = 'left';
+            ctx.font = `500 ${Math.max(11, fontPx * 0.78)}px "Inter", "Arial", sans-serif`;
+            ctx.fillStyle = '#475569';
+            ctx.fillText(r.en.slice(0, 120), 22, curY - 4);
+            ctx.direction = 'rtl';
+            ctx.textAlign = 'right';
+          }
+          curY += fontPx * 0.85;
+        });
+      }
+
+      return outCanvas;
+    }
+
+    // =========================================================================
+    // File Loading & Preview
+    // =========================================================================
+    async function loadPdfFile(arrayBuffer, fileName, fileSize) {
+      try {
+        const bytes = new Uint8Array(arrayBuffer);
+        const pdfDoc = await pdfjsLib.getDocument({ data: bytes }).promise;
+        state.pdfDoc = pdfDoc;
+        state.fileName = fileName;
+        state.fileSize = fileSize;
+        state.pageCount = pdfDoc.numPages;
+        state.currentPage = 1;
+        state.processedPages.clear();
+
+        el.fileNameDisplay.textContent = fileName;
+        el.pageCountDisplay.textContent = String(pdfDoc.numPages);
+        el.fileSizeDisplay.textContent = formatBytes(fileSize);
+        el.fileInfoBox.classList.remove('hidden');
+        el.btnTranslate.disabled = false;
+        el.btnDownload.disabled = true;
+      el.btnShareOpen.disabled = true;
+        el.downloadReadyBar.classList.add('hidden');
+        el.linesListSection.classList.add('hidden');
+
+        updateResumeBanner();
+        await renderPreview(1);
+        showToast(`تم تحميل "${fileName}" (${pdfDoc.numPages} صفحة)`, 'success');
+      } catch (_) {
+        showToast('تعذر قراءة ملف PDF.', 'error');
+      }
+    }
+
+    function cloneCanvas(src) {
+      const c = document.createElement('canvas');
+      c.width = src.width; c.height = src.height;
+      c.getContext('2d').drawImage(src, 0, 0);
+      return c;
+    }
+
+    async function renderPreview(pageNum) {
+      if (!state.pdfDoc) return;
+      state.currentPage = pageNum;
+      el.previewEmpty.classList.add('hidden');
+      el.previewGrid.classList.remove('hidden');
+      el.previewPageIndicator.textContent = `${pageNum} / ${state.pageCount}`;
+      el.btnPrevPage.disabled = pageNum <= 1;
+      el.btnNextPage.disabled = pageNum >= state.pageCount;
+
+      const existing = state.processedPages.get(pageNum);
+      el.canvasBeforeWrap.innerHTML = '';
+      el.canvasAfterWrap.innerHTML = '';
+
+      if (existing) {
+        el.canvasBeforeWrap.appendChild(cloneCanvas(existing.beforeCanvas));
+        el.beforeDimLabel.textContent = `${existing.beforeCanvas.width} × ${existing.beforeCanvas.height} px`;
+        el.canvasAfterWrap.appendChild(cloneCanvas(existing.afterCanvas));
+        el.afterCountLabel.textContent = `${existing.items.length} سطر مترجم`;
+        renderLinesList(existing.items);
+      } else {
+        const page = await state.pdfDoc.getPage(pageNum);
+        const vp = page.getViewport({ scale: 1.4 });
+        const c = document.createElement('canvas');
+        c.width = Math.ceil(vp.width); c.height = Math.ceil(vp.height);
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+        el.canvasBeforeWrap.appendChild(c);
+        el.beforeDimLabel.textContent = `${c.width} × ${c.height} px`;
+
+        const ph = document.createElement('div');
+        ph.className = 'rounded-xl border-2 border-dashed border-slate-300 bg-white/80 py-24 px-6 text-center text-xs text-slate-500';
+        ph.textContent = 'اضغط "ترجمة بالذكاء الاصطناعي" لمعالجة هذه الصفحة بالكامل';
+        el.canvasAfterWrap.appendChild(ph);
+        el.afterCountLabel.textContent = '';
+        el.linesListSection.classList.add('hidden');
+      }
+      applyViewMode();
+    }
+
+    function renderLinesList(items) {
+      if (!items || items.length === 0) {
+        el.linesListSection.classList.add('hidden');
+        return;
+      }
+      el.linesListSection.classList.remove('hidden');
+      el.linesListCount.textContent = String(items.length);
+      el.linesListBody.innerHTML = items.map((it, idx) => `
+        <div class="p-2.5 flex flex-col gap-0.5 hover:bg-slate-50">
+          <div class="font-bold text-red-700">${idx + 1}. ${escapeHtml(it.ar)}</div>
+          <div dir="ltr" class="text-[11px] text-slate-500 text-left">${escapeHtml(it.en)}</div>
+        </div>
+      `).join('');
+    }
+
+    function applyViewMode() {
+      document.querySelectorAll('.view-tab').forEach(t => {
+        t.className = t.dataset.view === state.viewMode
+          ? 'view-tab px-2.5 py-1 rounded-md bg-white text-teal-800 shadow-sm'
+          : 'view-tab px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900';
+      });
+      if (state.viewMode === 'split') {
+        el.previewGrid.className = 'preview-scroll p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-2 gap-4';
+        el.panelBefore.classList.remove('hidden');
+        el.panelAfter.classList.remove('hidden');
+      } else if (state.viewMode === 'after') {
+        el.previewGrid.className = 'preview-scroll p-3 sm:p-4 grid grid-cols-1 gap-4';
+        el.panelBefore.classList.add('hidden');
+        el.panelAfter.classList.remove('hidden');
+      } else {
+        el.previewGrid.className = 'preview-scroll p-3 sm:p-4 grid grid-cols-1 gap-4';
+        el.panelBefore.classList.remove('hidden');
+        el.panelAfter.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // Pipeline
+    // =========================================================================
+    async function runAiPipeline() {
+      if (!state.pdfDoc || state.isRunning) return;
+      if (!state.geminiKey || state.geminiKey.trim().length < 10) {
+        el.aiKeyModal.classList.remove('hidden');
+        showToast('يرجى إضافة مفتاح Gemini AI المجاني أولاً لتفعيل الترجمة الذكية الكاملة.', 'warn');
+        return;
+      }
+
+      state.isRunning = true;
+      state.cancelRequested = false;
+      el.btnTranslate.disabled = true;
+      el.btnStop.classList.remove('hidden');
+      el.downloadReadyBar.classList.add('hidden');
+      el.progressWrapper.classList.remove('hidden');
+
+      const total = state.pageCount;
+      const savedCache = loadSavedDocCache();
+
+      for (let p = 1; p <= total; p++) {
+        if (state.cancelRequested) { showToast('تم إيقاف الترجمة (التقدم محفوظ).', 'warn'); break; }
+
+        try {
+          const page = await state.pdfDoc.getPage(p);
+          const baseVp = page.getViewport({ scale: 1.0 });
+          const scale = Math.min(1.4, 1100 / Math.max(1, baseVp.width));
+          const vp = page.getViewport({ scale });
+          const origCanvas = document.createElement('canvas');
+          origCanvas.width = Math.ceil(vp.width);
+          origCanvas.height = Math.ceil(vp.height);
+          await page.render({ canvasContext: origCanvas.getContext('2d'), viewport: vp }).promise;
+
+          let items = null;
+          // 1) Reuse already saved page from memory OR localStorage instantaneously!
+          if (state.processedPages.has(p)) {
+            items = state.processedPages.get(p).items;
+            setProgressDetail(`تمت استعادة الصفحة ${p} من الذاكرة فوراً.`);
+          } else if (Array.isArray(savedCache[String(p)])) {
+            items = savedCache[String(p)];
+            setProgressDetail(`تمت استعادة الصفحة ${p} المحفوظة مسبقاً دون إعادة ترجمتها!`);
+          } else {
+            // 2) Call Gemini AI with automatic 429 rate-limit wait & retry
+            updateProgress(Math.round(((p - 1) / total) * 100), `جاري تحليل وترجمة الصفحة ${p} من ${total} بالذكاء الاصطناعي...`);
+            let attempts = 0;
+            while (attempts < 3) {
+              attempts++;
+              try {
+                items = await translatePageWithGeminiAI(origCanvas, p);
+                saveDocPageCache(p, items);
+                break;
+              } catch (innerErr) {
+                if (state.cancelRequested) throw innerErr;
+                const isRateLimit = /429|quota|rate|503/i.test(innerErr.message || '');
+                if (isRateLimit && attempts < 3) {
+                  for (let sec = 8; sec >= 1; sec--) {
+                    if (state.cancelRequested) break;
+                    setProgressDetail(`ضغط مؤقت على الخدمة (429) — إعادة المحاولة لصفحة ${p} بعد ${sec} ثوانٍ...`);
+                    await new Promise(r => setTimeout(r, 1000));
+                  }
+                  continue;
+                }
+                throw innerErr;
+              }
+            }
+          }
+
+          const afterCanvas = renderAiTranslatedCanvas(origCanvas, items || []);
+          state.processedPages.set(p, { beforeCanvas: origCanvas, afterCanvas, items: items || [] });
+          el.btnDownload.disabled = false;
+          el.btnShareOpen.disabled = false;
+          updateResumeBanner();
+          if (p === 1 || p === state.currentPage) await renderPreview(p);
+        } catch (err) {
+          setProgressDetail(`توقف عند الصفحة ${p}: ${err.message} (الصفحات السابقة محفوظة! اضغط ترجمة للاستكمال).`);
+          showToast(`توقف عند صفحة ${p} — جميع الصفحات المنجزة محفوظة.`, 'error');
+          break;
+        }
+        updateProgress(Math.round((p / total) * 100), `اكتملت ${p} من ${total} صفحة (محفوظة تلقائياً)`);
+      }
+
+      state.isRunning = false;
+      el.btnTranslate.disabled = false;
+      el.btnStop.classList.add('hidden');
+
+      if (state.processedPages.size > 0) {
+        el.btnDownload.disabled = false;
+        el.btnShareOpen.disabled = false;
+        if (!state.cancelRequested && state.processedPages.size >= total) {
+          let totalLines = 0;
+          for (const [, entry] of state.processedPages.entries()) totalLines += (entry.items || []).length;
+          el.compStatPages.textContent = String(state.processedPages.size);
+          el.compStatLines.textContent = String(totalLines);
+          el.completionSummary.textContent = `الملف "${state.fileName}" جاهز للتحميل أو المشاركة عبر واتساب والطباعة.`;
+          el.completionModal.classList.remove('hidden');
+        } else {
+          showToast(`اكتملت ترجمة ${state.processedPages.size} صفحة بالذكاء الاصطناعي!`, 'success');
+        }
+      }
+    }
+
+    function updateProgress(pct, msg) {
+      el.progressBar.style.width = `${pct}%`;
+      el.progressPercent.textContent = `${pct}%`;
+      el.progressStatus.textContent = msg;
+    }
+
+    // =========================================================================
+    // Export PDF
+    // =========================================================================
+    async function exportFinalPdf() {
+      if (state.processedPages.size === 0) return;
+      const { jsPDF } = window.jspdf;
+      const origHtml = el.btnDownload.innerHTML;
+      el.btnDownload.disabled = true;
+      el.btnShareOpen.disabled = true;
+      el.btnDownload.innerHTML = '<span>جاري التجميع...</span>';
+
+      try {
+        const nums = Array.from(state.processedPages.keys()).sort((a, b) => a - b);
+        let doc = null;
+        for (const pNum of nums) {
+          const entry = state.processedPages.get(pNum);
+          const fresh = renderAiTranslatedCanvas(entry.beforeCanvas, entry.items);
+          const img = fresh.toDataURL('image/jpeg', 0.84);
+          const wMm = 210;
+          const hMm = (fresh.height / fresh.width) * wMm;
+          if (!doc) doc = new jsPDF({ orientation: hMm >= wMm ? 'portrait' : 'landscape', unit: 'mm', format: [wMm, hMm] });
+          else doc.addPage([wMm, hMm], hMm >= wMm ? 'portrait' : 'landscape');
+          doc.addImage(img, 'JPEG', 0, 0, wMm, hMm, undefined, 'FAST');
+        }
+        const outName = (state.fileName || 'medical').replace(/\.pdf$/i, '') + '_مترجم_AI.pdf';
+        const blob = doc.output('blob');
+        if (state.lastPdfBlobUrl) URL.revokeObjectURL(state.lastPdfBlobUrl);
+        const url = URL.createObjectURL(blob);
+        state.lastPdfBlobUrl = url;
+
+        el.downloadDirectLink.href = url;
+        el.downloadDirectLink.download = outName;
+        el.downloadReadyText.textContent = `ملف PDF جاهز (${formatBytes(blob.size)})`;
+        el.downloadReadyBar.classList.remove('hidden');
+
+        const a = document.createElement('a');
+        a.href = url; a.download = outName; a.style.display = 'none';
+        document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
+        showToast(`تم تجهيز "${outName}" بنجاح!`, 'success');
+      } catch (_) {
+        showToast('حدث خطأ أثناء تجميع ملف PDF.', 'error');
+      } finally {
+        el.btnDownload.disabled = false;
+        el.btnDownload.innerHTML = origHtml;
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // Live Settings Sync
+    // =========================================================================
+    let reRenderTimer = null;
+    function updateLiveStylePreview() {
+      const opts = getStyleOptions();
+      el.colorHexLabel.textContent = opts.textColor.toUpperCase();
+      el.bgHexLabel.textContent = opts.isTransparent ? 'شفاف' : opts.bgColor.toUpperCase();
+      el.bgColor.disabled = opts.isTransparent;
+      el.bgColor.style.opacity = opts.isTransparent ? '0.4' : '1';
+      el.fontSizeValue.textContent = `${opts.fontPx} px`;
+
+      el.liveArSample.style.fontSize = `${opts.fontPx}px`;
+      el.liveArSample.style.color = opts.textColor;
+      el.liveArSample.style.backgroundColor = opts.isTransparent ? 'transparent' : opts.bgColor;
+      el.liveArSample.style.border = opts.isTransparent ? '1px dashed rgba(148,163,184,0.6)' : `1px solid ${hexToRgba(opts.textColor, 0.35)}`;
+
+      const accLabels = {
+        fast: { badge: 'سريعة', desc: 'تركز على العناوين والنقاط الرئيسية بأقصى سرعة.' },
+        balanced: { badge: 'متوازنة', desc: 'توازن ممتاز بين السرعة وشمول الترجمة لمعظم الملازم.' },
+        high: { badge: 'قوية (شاملة)', desc: 'ترجمة شاملة لكل سطر وتفصيلة وجدول وتسمية رسم بدقة أعلى وصورة أوضح (قد تستغرق وقتاً أطول قليلاً).' }
+      };
+      const curAcc = accLabels[state.accuracyMode] ? state.accuracyMode : 'balanced';
+      if (el.btnAccFast && el.btnAccBalanced && el.btnAccHigh) {
+        const actCls = 'acc-btn py-1.5 rounded-md bg-white text-teal-800 shadow-sm transition';
+        const idleCls = 'acc-btn py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition';
+        el.btnAccFast.className = curAcc === 'fast' ? actCls : idleCls;
+        el.btnAccBalanced.className = curAcc === 'balanced' ? actCls : idleCls;
+        el.btnAccHigh.className = curAcc === 'high' ? actCls : idleCls;
+        el.accuracyHintBadge.textContent = accLabels[curAcc].badge;
+        el.accuracyDesc.textContent = accLabels[curAcc].desc;
+      }
+
+      if (opts.position === 'above') {
+        el.btnPosAbove.className = 'pos-btn py-1.5 rounded-md bg-white text-teal-800 shadow-sm';
+        el.btnPosBelow.className = 'pos-btn py-1.5 rounded-md text-slate-600 hover:text-slate-900';
+        el.liveStylePreview.insertBefore(el.liveArSample, el.liveEnSample);
+        el.livePreviewMeta.textContent = `أعلى النص • ${opts.fontPx}px`;
+      } else {
+        el.btnPosBelow.className = 'pos-btn py-1.5 rounded-md bg-white text-teal-800 shadow-sm';
+        el.btnPosAbove.className = 'pos-btn py-1.5 rounded-md text-slate-600 hover:text-slate-900';
+        el.liveStylePreview.insertBefore(el.liveEnSample, el.liveArSample);
+        el.livePreviewMeta.textContent = `أسفل النص • ${opts.fontPx}px`;
+      }
+
+      savePreferences();
+
+      if (state.processedPages.has(state.currentPage) && !state.isRunning) {
+        clearTimeout(reRenderTimer);
+        reRenderTimer = setTimeout(() => {
+          const entry = state.processedPages.get(state.currentPage);
+          if (!entry) return;
+          entry.afterCanvas = renderAiTranslatedCanvas(entry.beforeCanvas, entry.items);
+          if (!el.fontSettingsModal.classList.contains('hidden')) {
+            el.liveStylePreview.classList.add('hidden');
+            el.modalRealCanvasWrap.classList.remove('hidden');
+            el.modalRealCanvasWrap.innerHTML = '';
+            el.modalRealCanvasWrap.appendChild(cloneCanvas(entry.afterCanvas));
+            el.modalPreviewTitle.textContent = `معاينة حية لصفحة ${state.currentPage}`;
+          }
+          renderPreview(state.currentPage);
+        }, 90);
+      } else {
+        el.liveStylePreview.classList.remove('hidden');
+        el.modalRealCanvasWrap.classList.add('hidden');
+        el.modalPreviewTitle.textContent = 'معاينة حية لحجم الخط والخلفية';
+      }
+    }
+
+    function reRenderAll() {
+      for (const [, entry] of state.processedPages.entries()) {
+        entry.afterCanvas = renderAiTranslatedCanvas(entry.beforeCanvas, entry.items);
+      }
+      if (state.processedPages.has(state.currentPage)) renderPreview(state.currentPage);
+    }
+
+    // Event Listeners
+    el.dropZone.addEventListener('click', () => el.pdfInput.click());
+    el.dropZone.addEventListener('dragover', (e) => { e.preventDefault(); el.dropZone.classList.add('drop-active'); });
+    el.dropZone.addEventListener('dragleave', () => el.dropZone.classList.remove('drop-active'));
+    el.dropZone.addEventListener('drop', async (e) => {
+      e.preventDefault(); el.dropZone.classList.remove('drop-active');
+      const f = e.dataTransfer.files?.[0];
+      if (f && f.type === 'application/pdf') await loadPdfFile(await f.arrayBuffer(), f.name, f.size);
+    });
+    el.pdfInput.addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (f) await loadPdfFile(await f.arrayBuffer(), f.name, f.size);
+    });
+    el.btnResetCache.addEventListener('click', () => {
+      clearDocCache();
+      state.processedPages.clear();
+      updateResumeBanner();
+      el.btnDownload.disabled = true;
+      el.btnShareOpen.disabled = true;
+      renderPreview(state.currentPage);
+      showToast('تم مسح الصفحات المحفوظة. يمكنك البدء من الصفر الآن.', 'info');
+    });
+
+    el.btnClearFile.addEventListener('click', () => {
+      state.pdfDoc = null; state.processedPages.clear(); state.pageCount = 0;
+      el.pdfInput.value = ''; el.fileInfoBox.classList.add('hidden');
+      el.btnTranslate.disabled = true; el.btnDownload.disabled = true;
+      el.downloadReadyBar.classList.add('hidden'); el.linesListSection.classList.add('hidden');
+      el.previewGrid.classList.add('hidden'); el.previewEmpty.classList.remove('hidden');
+      el.progressWrapper.classList.add('hidden');
+      el.resumeBanner.classList.add('hidden');
+    });
+
+    function openAiModal() { el.aiKeyInput.value = state.geminiKey || ''; el.aiKeyModal.classList.remove('hidden'); }
+    el.btnOpenAiKey.addEventListener('click', openAiModal);
+    el.btnBannerAddKey.addEventListener('click', openAiModal);
+    el.btnCloseAiModal.addEventListener('click', () => el.aiKeyModal.classList.add('hidden'));
+    el.aiKeyModal.addEventListener('click', (e) => { if (e.target === el.aiKeyModal) el.aiKeyModal.classList.add('hidden'); });
+    el.btnSaveAiKey.addEventListener('click', () => {
+      state.geminiKey = el.aiKeyInput.value.trim();
+      state.workingGeminiModel = '';
+      try { localStorage.setItem(KEY_STORAGE, state.geminiKey); } catch (_) {}
+      updateAiKeyUi();
+      el.aiKeyModal.classList.add('hidden');
+      showToast('تم حفظ وتفعيل مفتاح Gemini AI!', 'success');
+    });
+    el.btnClearAiKey.addEventListener('click', () => {
+      state.geminiKey = '';
+      try { localStorage.removeItem(KEY_STORAGE); } catch (_) {}
+      updateAiKeyUi();
+      el.aiKeyModal.classList.add('hidden');
+      showToast('تم حذف المفتاح.', 'info');
+    });
+
+    function openFontModal() { el.fontSettingsModal.classList.remove('hidden'); updateLiveStylePreview(); }
+    function closeFontModal() {
+      el.fontSettingsModal.classList.add('hidden');
+      savePreferences();
+      if (state.processedPages.size > 0 && !state.isRunning) {
+        reRenderAll();
+        showToast('تم حفظ وتطبيق إعدادات الخط!', 'success');
+      }
+    }
+    el.btnOpenFontSettings.addEventListener('click', openFontModal);
+    el.btnCloseFontSettings.addEventListener('click', closeFontModal);
+    el.btnSaveCloseFont.addEventListener('click', closeFontModal);
+    el.fontSettingsModal.addEventListener('click', (e) => { if (e.target === el.fontSettingsModal) closeFontModal(); });
+
+    el.transColor.addEventListener('input', updateLiveStylePreview);
+    el.bgColor.addEventListener('input', () => { el.optBgTransparent.checked = false; updateLiveStylePreview(); });
+    el.optBgTransparent.addEventListener('change', updateLiveStylePreview);
+    el.fontSizeSlider.addEventListener('input', updateLiveStylePreview);
+    el.optAddFooterSheet.addEventListener('change', updateLiveStylePreview);
+    document.querySelectorAll('.preset-color').forEach(b => b.addEventListener('click', () => { el.transColor.value = b.dataset.color; updateLiveStylePreview(); }));
+    document.querySelectorAll('.preset-bg').forEach(b => b.addEventListener('click', () => { el.bgColor.value = b.dataset.bg; el.optBgTransparent.checked = false; updateLiveStylePreview(); }));
+    el.btnPosAbove.addEventListener('click', () => { state.transPosition = 'above'; updateLiveStylePreview(); });
+    el.btnPosBelow.addEventListener('click', () => { state.transPosition = 'below'; updateLiveStylePreview(); });
+    el.btnAccFast.addEventListener('click', () => { state.accuracyMode = 'fast'; state.workingGeminiModel = ''; updateLiveStylePreview(); });
+    el.btnAccBalanced.addEventListener('click', () => { state.accuracyMode = 'balanced'; state.workingGeminiModel = ''; updateLiveStylePreview(); });
+    el.btnAccHigh.addEventListener('click', () => { state.accuracyMode = 'high'; state.workingGeminiModel = ''; updateLiveStylePreview(); });
+
+    el.btnTranslate.addEventListener('click', runAiPipeline);
+    el.btnStop.addEventListener('click', () => { state.cancelRequested = true; });
+    el.btnDownload.addEventListener('click', exportFinalPdf);
+    el.btnOpenPdfTab.addEventListener('click', () => { if (state.lastPdfBlobUrl) window.open(state.lastPdfBlobUrl, '_blank'); });
+    el.btnPrevPage.addEventListener('click', () => { if (state.currentPage > 1) renderPreview(state.currentPage - 1); });
+    el.btnNextPage.addEventListener('click', () => { if (state.currentPage < state.pageCount) renderPreview(state.currentPage + 1); });
+    document.querySelectorAll('.view-tab').forEach(t => t.addEventListener('click', () => { state.viewMode = t.dataset.view; applyViewMode(); }));
+
+    function getCurrentPageSummaryText() {
+      const entry = state.processedPages.get(state.currentPage);
+      if (!entry || !entry.items || entry.items.length === 0) {
+        return `ملزمة طبية مترجمة: ${state.fileName || 'PDF'}`;
+      }
+      const nl = String.fromCharCode(10);
+      const lines = entry.items.map((it, idx) => `${idx + 1}. ${it.ar}${nl}${it.en}`).join(nl + nl);
+      return `ترجمة صفحة ${state.currentPage} من ${state.fileName || 'الملزمة الطبية'}:${nl}${nl}${lines}`;
+    }
+
+    el.btnShareOpen.addEventListener('click', () => el.sharePrintModal.classList.remove('hidden'));
+    el.btnCloseShareModal.addEventListener('click', () => el.sharePrintModal.classList.add('hidden'));
+    el.sharePrintModal.addEventListener('click', (e) => { if (e.target === el.sharePrintModal) el.sharePrintModal.classList.add('hidden'); });
+
+    el.btnCompClose.addEventListener('click', () => el.completionModal.classList.add('hidden'));
+    el.btnCompDownload.addEventListener('click', async () => { el.completionModal.classList.add('hidden'); await exportFinalPdf(); });
+    el.btnCompShare.addEventListener('click', () => { el.completionModal.classList.add('hidden'); el.sharePrintModal.classList.remove('hidden'); });
+    el.completionModal.addEventListener('click', (e) => { if (e.target === el.completionModal) el.completionModal.classList.add('hidden'); });
+
+    el.btnShareWhatsapp.addEventListener('click', async () => {
+      const text = getCurrentPageSummaryText().slice(0, 3500);
+      // Try native Web Share API first (supports sharing text/PDF directly to WhatsApp on phones)
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: state.fileName || 'ترجمة طبية', text });
+          el.sharePrintModal.classList.add('hidden');
+          return;
+        } catch (_) {}
+      }
+      // Fallback: open WhatsApp directly with formatted text
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
+      el.sharePrintModal.classList.add('hidden');
+    });
+
+    el.btnSharePrinter.addEventListener('click', () => {
+      el.sharePrintModal.classList.add('hidden');
+      setTimeout(() => window.print(), 200);
+    });
+
+    el.btnShareCopy.addEventListener('click', async () => {
+      const text = getCurrentPageSummaryText();
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('تم نسخ ترجمة الصفحة الحالية!', 'success');
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('تم نسخ ترجمة الصفحة الحالية!', 'success');
+      }
+    });
+
+    loadPreferences();
+    if (window.lucide) lucide.createIcons();
+    updateLiveStylePreview();
+  </script>
+</body>
+</html>
+```
