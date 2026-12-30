@@ -627,7 +627,7 @@
             <span id="live-preview-meta" class="text-[10px] font-bold text-teal-800 bg-teal-50 px-2 py-0.5 rounded-full border border-teal-200"></span>
           </div>
           <div id="live-style-preview" class="rounded-lg bg-white border border-slate-200 px-4 py-3 flex flex-col items-start gap-1.5 overflow-x-auto" dir="ltr">
-            <span id="live-ar-sample" dir="rtl" class="inline-block font-bold rounded px-2 py-0.5 leading-snug" style="font-size: 16px; color: #dc2626; background-color: #ffffff; border: 1px solid rgba(220,38,38,0.32);">الحقن داخل الأدمة وتحت الجلد</span>
+            <span id="live-ar-sample" dir="rtl" class="inline-block font-bold rounded px-1.5 py-0 leading-tight" style="font-size: 16px; color: #dc2626; background-color: #ffffff; border: 1px solid rgba(220,38,38,0.32);">الحقن داخل الأدمة وتحت الجلد</span>
             <span id="live-en-sample" class="text-slate-900 font-medium text-[14px] leading-snug">Intradermal &amp; Subcutaneous Injections</span>
           </div>
           <div id="modal-real-canvas-wrap" class="hidden max-h-64 overflow-auto rounded-lg bg-slate-200 p-2 preview-canvas-wrap"></div>
@@ -1485,8 +1485,8 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
       ctx.textAlign = 'right';
 
       const basePillFont = Math.max(10, Math.min(fontPx, 18));
-      const pPadV = 2;
-      const pPadH = 5;
+      const pPadV = 1.5;
+      const pPadH = 3;
 
       items.forEach((it, idx) => {
         const tryFonts = [basePillFont, Math.max(9.5, basePillFont * 0.85), Math.max(9, basePillFont * 0.72)];
@@ -1494,25 +1494,36 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
 
         for (const pf of tryFonts) {
           ctx.font = `700 ${pf}px "Cairo", "Arial", sans-serif`;
-          const pLineStep = pf * 1.24;
           const maxWrap = Math.min(W - 16, Math.max(120, (it.x1 - it.x0) + 60));
           const wrapped = wrapArabicText(ctx, it.ar, maxWrap);
           if (wrapped.length > 2 && pf > 9.5) continue;
 
+          // Measure ACTUAL tight ink bounds (eliminates Cairo's oversized top/bottom empty line height!)
+          ctx.textBaseline = 'alphabetic';
           let maxTextW = 0;
-          for (const wl of wrapped) {
-            const w = ctx.measureText(wl).width;
-            if (w > maxTextW) maxTextW = w;
-          }
+          let lineMetrics = wrapped.map(wl => {
+            const m = ctx.measureText(wl);
+            if (m.width > maxTextW) maxTextW = m.width;
+            const asc = Number.isFinite(m.actualBoundingBoxAscent) && m.actualBoundingBoxAscent > 0
+              ? m.actualBoundingBoxAscent
+              : pf * 0.72;
+            const desc = Number.isFinite(m.actualBoundingBoxDescent) && m.actualBoundingBoxDescent >= 0
+              ? m.actualBoundingBoxDescent
+              : pf * 0.24;
+            return { wl, asc, desc, h: asc + desc };
+          });
+          const lineGap = wrapped.length > 1 ? Math.max(2, pf * 0.14) : 0;
+          const totalTextH = lineMetrics.reduce((s, lm) => s + lm.h, 0) + lineGap * (lineMetrics.length - 1);
+
           const pillW = Math.min(W - 12, Math.ceil(maxTextW + pPadH * 2));
-          const pillH = Math.ceil(wrapped.length * pLineStep + pPadV * 2);
+          const pillH = Math.ceil(totalTextH + pPadV * 2);
           const cx = (it.x0 + it.x1) / 2;
           const pillX = Math.max(6, Math.min(W - pillW - 6, Math.round(cx - pillW / 2)));
 
-          const candAbove = { x0: pillX, y0: Math.round(it.y0 - pillH - 3), x1: pillX + pillW, y1: Math.round(it.y0 - 3) };
-          const candBelow = { x0: pillX, y0: Math.round(it.y1 + 3), x1: pillX + pillW, y1: Math.round(it.y1 + 3 + pillH) };
-          const candRight = { x0: Math.round(it.x1 + 5), y0: Math.round((it.y0 + it.y1 - pillH) / 2), x1: Math.round(it.x1 + 5 + pillW), y1: Math.round((it.y0 + it.y1 + pillH) / 2) };
-          const candLeft = { x0: Math.round(it.x0 - pillW - 5), y0: Math.round((it.y0 + it.y1 - pillH) / 2), x1: Math.round(it.x0 - 5), y1: Math.round((it.y0 + it.y1 + pillH) / 2) };
+          const candAbove = { x0: pillX, y0: Math.round(it.y0 - pillH - 2), x1: pillX + pillW, y1: Math.round(it.y0 - 2) };
+          const candBelow = { x0: pillX, y0: Math.round(it.y1 + 2), x1: pillX + pillW, y1: Math.round(it.y1 + 2 + pillH) };
+          const candRight = { x0: Math.round(it.x1 + 4), y0: Math.round((it.y0 + it.y1 - pillH) / 2), x1: Math.round(it.x1 + 4 + pillW), y1: Math.round((it.y0 + it.y1 + pillH) / 2) };
+          const candLeft = { x0: Math.round(it.x0 - pillW - 4), y0: Math.round((it.y0 + it.y1 - pillH) / 2), x1: Math.round(it.x0 - 4), y1: Math.round((it.y0 + it.y1 + pillH) / 2) };
 
           const order = opts.position === 'above'
             ? [candAbove, candBelow, candRight, candLeft]
@@ -1524,7 +1535,7 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
             const hitsEng = engBoxes.some(eb => rectsHit(cand, eb, 1));
             const hitsPill = placedPills.some(pp => rectsHit(cand, pp, 2));
             if (!hitsEng && !hitsPill) {
-              placed = { rect: cand, pf, pLineStep, wrapped, pillW, pillH };
+              placed = { rect: cand, pf, lineMetrics, lineGap, pillW, pillH };
               break;
             }
           }
@@ -1536,19 +1547,21 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
           ctx.save();
           ctx.font = `700 ${placed.pf}px "Cairo", "Arial", sans-serif`;
           ctx.direction = 'rtl';
-          ctx.textBaseline = 'top';
+          ctx.textBaseline = 'alphabetic';
           ctx.textAlign = 'right';
           if (!opts.isTransparent) {
             ctx.fillStyle = opts.bgColor;
-            ctx.strokeStyle = hexToRgba(opts.textColor, 0.35);
-            ctx.lineWidth = 1;
-            roundRect(ctx, placed.rect.x0, placed.rect.y0, placed.pillW, placed.pillH, 4);
+            ctx.strokeStyle = hexToRgba(opts.textColor, 0.30);
+            ctx.lineWidth = 0.75;
+            roundRect(ctx, placed.rect.x0, placed.rect.y0, placed.pillW, placed.pillH, 3);
             ctx.fill();
             ctx.stroke();
           }
           ctx.fillStyle = opts.textColor;
-          placed.wrapped.forEach((wl, li) => {
-            ctx.fillText(wl, placed.rect.x0 + placed.pillW - pPadH, placed.rect.y0 + pPadV + li * placed.pLineStep);
+          let drawY = placed.rect.y0 + pPadV;
+          placed.lineMetrics.forEach((lm) => {
+            ctx.fillText(lm.wl, placed.rect.x0 + placed.pillW - pPadH, drawY + lm.asc);
+            drawY += lm.h + placed.lineGap;
           });
           ctx.restore();
         } else if (opts.addFooterSheet) {
