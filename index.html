@@ -4,14 +4,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>مترجم الملازم الطبية بالذكاء الاصطناعي (AI PDF)</title>
+  <title>موقع محمد لترجمة الملازم الطبية بالذكاء الاصطناعي (AI PDF)</title>
+  <!-- وسوم معاينة الرابط في جميع مواقع التواصل الاجتماعي (استبدل preview.jpg برابط الصورة الكامل HTTPS عند رفع الموقع) -->
+  <meta name="description" content="موقع محمد لترجمة الملازم الطبية بالذكاء الاصطناعي — إهداء وشكر وتقدير إلى الممرضة سعدية وإلى جميع الطلبة.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="موقع محمد لترجمة الملازم الطبية بالذكاء الاصطناعي">
+  <meta property="og:description" content="إهداءٌ وشكرٌ وتقديرٌ إلى الممرضة سعدية، وإلى جميع الطلبة الراغبين في ترجمة الملازم الطبية بسهولة ودقة.">
+  <meta property="og:image" content="preview.jpg">
+  <meta property="og:image:width" content="1344">
+  <meta property="og:image:height" content="756">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="موقع محمد لترجمة الملازم الطبية">
+  <meta name="twitter:description" content="إهداءٌ وشكرٌ وتقديرٌ إلى الممرضة سعدية وإلى جميع الطلبة.">
+  <meta name="twitter:image" content="preview.jpg">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -66,12 +78,125 @@
       }
     }
     /* Clean Printer Output: hides tool UI and prints translated page(s) cleanly */
+    .font-dedication-title {
+      font-family: 'Aref Ruqaa', 'Amiri', serif;
+    }
+    .font-dedication-body {
+      font-family: 'Amiri', 'Cairo', serif;
+    }
+    .dedication-banner {
+      background: linear-gradient(135deg, #0f766e 0%, #0d5b55 55%, #134e4a 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .dedication-banner::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(253, 230, 138, 0.14) 1px, transparent 1px);
+      background-size: 18px 18px;
+      pointer-events: none;
+    }
+    .dedication-gold-border {
+      border: 1px solid rgba(251, 191, 36, 0.42);
+    }
+    /* Dark Mode Theme */
+    body.dark-mode {
+      background: linear-gradient(180deg, #0b161a 0%, #0f172a 240px, #0b1120 100%);
+      color: #f1f5f9;
+    }
+    body.dark-mode header {
+      background: rgba(15, 23, 42, 0.94) !important;
+      border-color: rgba(51, 65, 85, 0.85) !important;
+    }
+    body.dark-mode .glass-card {
+      background: rgba(30, 41, 59, 0.96);
+      border-color: #334155;
+      box-shadow: 0 6px 24px -4px rgba(0, 0, 0, 0.45);
+    }
+    body.dark-mode #preview-header-bar,
+    body.dark-mode #lines-list-section {
+      background: #1e293b !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .preview-scroll {
+      background-color: #0f172a;
+      background-image: radial-gradient(#334155 1px, transparent 1px);
+    }
+    body.dark-mode h1,
+    body.dark-mode h2,
+    body.dark-mode h3,
+    body.dark-mode strong.text-slate-800,
+    body.dark-mode .text-slate-900,
+    body.dark-mode .text-slate-800 {
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .text-slate-700 { color: #cbd5e1 !important; }
+    body.dark-mode .text-slate-600 { color: #94a3b8 !important; }
+    body.dark-mode .text-slate-500 { color: #94a3b8 !important; }
+    body.dark-mode .bg-slate-50,
+    body.dark-mode .bg-slate-50\/70 {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode .bg-slate-100 {
+      background-color: #334155 !important;
+      border-color: #475569 !important;
+    }
+    body.dark-mode #drop-zone {
+      border-color: #475569;
+      background-color: rgba(15, 23, 42, 0.55);
+    }
+    body.dark-mode #drop-zone:hover {
+      border-color: #2dd4bf;
+      background-color: rgba(19, 78, 74, 0.35);
+    }
+    body.dark-mode #batch-queue-card {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode #batch-queue-list > div {
+      background-color: #1e293b !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode #quota-card {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode #quota-track {
+      background-color: #334155 !important;
+    }
+    body.dark-mode input[type="text"],
+    body.dark-mode input[type="number"],
+    body.dark-mode input[type="password"],
+    body.dark-mode textarea {
+      background-color: #0f172a !important;
+      border-color: #475569 !important;
+      color: #f8fafc !important;
+    }
+    body.dark-mode .modal-surface {
+      background-color: #1e293b !important;
+      color: #f1f5f9 !important;
+      border: 1px solid #334155;
+    }
+    body.dark-mode .modal-chrome {
+      background-color: #0f172a !important;
+      border-color: #334155 !important;
+    }
+    body.dark-mode #lines-list-body > div:hover {
+      background-color: rgba(51, 65, 85, 0.5) !important;
+    }
+    body.dark-mode #lines-list-body {
+      border-color: #334155 !important;
+      divide-color: #334155 !important;
+    }
     @media print {
       header, #drop-zone, #ai-status-banner, #file-info-box, #resume-banner,
       #primary-actions-row, #download-ready-bar, #progress-wrapper,
       #preview-header-bar, #panel-before, #lines-list-section,
+      #dedication-card, #quota-card, #batch-queue-card, #page-range-bar, #lines-search-wrap,
       #ai-key-modal, #font-settings-modal, #completion-modal, #share-print-modal,
-      #toast-container {
+      #glossary-modal, #edit-line-modal, #reset-quota-modal, #toast-container {
         display: none !important;
       }
       body { background: #fff !important; }
@@ -93,29 +218,91 @@
           <i data-lucide="sparkles" class="w-5 h-5"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 truncate">مترجم الملازم الطبية بالذكاء الاصطناعي</h1>
+          <h1 class="text-sm sm:text-lg font-extrabold text-slate-900 truncate">موقع محمد لترجمة الملازم الطبية</h1>
           <p class="text-[11px] text-slate-500 hidden sm:block">يقرأ كل سطر في السلايدات والصور بدقة عبر Gemini AI ويترجمه عربياً طبياً</p>
         </div>
       </div>
 
-      <button id="btn-open-ai-key" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition shrink-0 bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300">
-        <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
-        <span id="ai-key-btn-label">إضافة مفتاح AI</span>
-      </button>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="btn-dark-mode" type="button" title="الوضع الليلي" class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-slate-200 bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          <i data-lucide="moon" id="dark-mode-icon" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-open-glossary" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border border-teal-200 bg-teal-50 hover:bg-teal-100 text-teal-800 transition">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>القاموس</span>
+        </button>
+        <button id="btn-open-ai-key" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold border transition shrink-0 bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span id="ai-key-btn-label">إضافة مفتاح AI</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-4 space-y-4">
+    <!-- Eloquent Dedication Banner -->
+    <section id="dedication-card" class="dedication-banner dedication-gold-border rounded-2xl p-4 sm:p-5 text-center shadow-md">
+      <div class="relative z-10 max-w-3xl mx-auto space-y-1.5">
+        <div class="flex items-center justify-center gap-2 text-amber-200">
+          <span class="h-px w-8 sm:w-14 bg-amber-300/60"></span>
+          <i data-lucide="heart-handshake" class="w-4 h-4 text-amber-300"></i>
+          <span class="font-dedication-title text-lg sm:text-xl text-amber-200 tracking-wide">إهداءٌ وتقدير</span>
+          <i data-lucide="sparkles" class="w-4 h-4 text-amber-300"></i>
+          <span class="h-px w-8 sm:w-14 bg-amber-300/60"></span>
+        </div>
+        <p class="font-dedication-body text-base sm:text-xl font-bold text-white leading-relaxed sm:leading-loose drop-shadow-sm">
+          «لَقَدْ أُنْشِئَ هٰذَا المَوْقِعُ كَهَدِيَّةٍ خَالِصَةٍ إِلَى المُمَرِّضَةِ <span class="text-amber-300">سَعْدِيَّة</span>، وَإِلَى جَمِيعِ الطَّلَبَةِ الرَّاغِبِينَ فِي تَرْجَمَةِ المَلَازِمِ العِلْمِيَّةِ وَالطِّبِّيَّةِ.»
+        </p>
+      </div>
+    </section>
+
+    <!-- 500-Page Countdown Quota Bar -->
+    <section id="quota-card" class="glass-card rounded-2xl px-4 py-3.5 sm:px-5 bg-gradient-to-l from-teal-50/70 via-white to-emerald-50/50 border border-teal-200/80 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-teal-700 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="gauge" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h2 class="text-xs sm:text-sm font-extrabold text-slate-900">رصيد الصفحات المسموح به للترجمة</h2>
+              <span class="text-[10px] font-extrabold bg-teal-100 text-teal-800 border border-teal-200 px-2 py-0.5 rounded-full">الحد الأقصى: 500 صفحة</span>
+            </div>
+            <p class="text-[11px] text-slate-500">يُحتسب كل صفحة جديدة تُترجم تلقائياً ويُخصم عددها من الرصيد المتبقي</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="quota-percent-badge" dir="ltr" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">100%</span>
+          <button id="btn-reset-quota-open" type="button" title="إعادة تعيين العداد إلى 500" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 transition">
+            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+            <span>تصفير العداد</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="quota-track" class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden shadow-inner relative">
+        <div id="quota-bar" class="h-full rounded-full transition-all duration-500 bg-gradient-to-l from-teal-600 via-emerald-500 to-teal-500" style="width: 100%"></div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-3 sm:gap-5">
+          <span class="text-slate-600">المتبقي: <strong id="quota-remaining" class="text-teal-700 font-extrabold text-sm">500</strong> <span class="text-[11px]">صفحة</span></span>
+          <span class="text-slate-600">المُستخدم: <strong id="quota-used" class="text-slate-800 font-extrabold text-sm">0</strong> <span class="text-[11px]">صفحة</span></span>
+        </div>
+        <span id="quota-status-note" class="text-[11px] font-bold text-emerald-700">الرصيد متاح وجاهز للترجمة</span>
+      </div>
+    </section>
+
     <!-- Main Control Card -->
     <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
       <!-- Upload Zone -->
       <div id="drop-zone" class="border-2 border-dashed border-slate-300 rounded-xl p-4 sm:p-5 text-center transition cursor-pointer hover:border-teal-600 hover:bg-teal-50/40">
-        <input id="pdf-input" type="file" accept=".pdf,application/pdf" class="hidden">
+        <input id="pdf-input" type="file" accept=".pdf,application/pdf" multiple class="hidden">
         <div class="w-10 h-10 rounded-full bg-teal-50 text-teal-700 mx-auto mb-2 flex items-center justify-center">
           <i data-lucide="upload-cloud" class="w-5 h-5"></i>
         </div>
-        <p class="text-sm font-bold text-slate-800">اسحب ملف PDF الطبي هنا أو اضغط للاختيار</p>
-        <p class="text-[11px] text-slate-500 mt-0.5">يدعم السلايدات الملونة، الرسومات التشريحية، والملفات المصورة</p>
+        <p class="text-sm font-bold text-slate-800">اسحب ملف أو عدة ملفات PDF طبية هنا أو اضغط للاختيار</p>
+        <p class="text-[11px] text-slate-500 mt-0.5">يمكنك إضافة أكثر من ملزمة لترجمتها وحفظها تلقائياً بالتتابع • يدعم السلايدات الملونة والصور</p>
       </div>
 
       <!-- AI Status Hint -->
@@ -141,15 +328,86 @@
             </p>
           </div>
         </div>
-        <button id="btn-clear-file" type="button" title="إزالة الملف" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-add-more-pdfs" type="button" title="إضافة ملازم أخرى للطابور" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition">
+            <i data-lucide="file-plus-2" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">إضافة ملازم</span>
+          </button>
+          <button id="btn-clear-file" type="button" title="إزالة الملف" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Multi-PDF Batch Queue Settings Card (Appears automatically when 2+ PDFs are added!) -->
+      <div id="batch-queue-card" class="hidden rounded-xl border border-teal-300 bg-teal-50/70 p-3.5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-teal-700 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="files" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span>طابور ترجمة الملازم المتعددة</span>
+                <span id="batch-queue-count" class="text-[10px] font-extrabold bg-teal-700 text-white px-2 py-0.5 rounded-full">0</span>
+              </h3>
+              <p class="text-[11px] text-slate-600">تُترجم كل ملزمة وتُحفظ تلقائياً ثم ينتقل الموقع تلقائياً للملزمة التي تليها</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-queue-add" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white hover:bg-teal-100 text-teal-800 border border-teal-300 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>إضافة أخرى</span>
+            </button>
+            <button id="btn-queue-clear" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white hover:bg-red-50 text-red-700 border border-red-200 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>مسح الكل</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs bg-white/80 rounded-lg border border-teal-200/80 px-3 py-2">
+          <label class="inline-flex items-center gap-2 cursor-pointer font-bold text-slate-800">
+            <input id="opt-batch-auto-next" type="checkbox" checked class="w-4 h-4 accent-teal-700 rounded">
+            <span>الانتقال التلقائي للملزمة التالية بعد الانتهاء</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer font-bold text-slate-800">
+            <input id="opt-batch-auto-download" type="checkbox" checked class="w-4 h-4 accent-teal-700 rounded">
+            <span>حفظ وتحميل كل ملزمة PDF تلقائياً فور اكتمالها</span>
+          </label>
+        </div>
+
+        <div id="batch-queue-list" class="space-y-1.5 max-h-56 overflow-y-auto pr-0.5"></div>
       </div>
 
       <!-- Saved Progress Resume Banner -->
       <div id="resume-banner" class="hidden rounded-xl border border-teal-300 bg-teal-50/90 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <span id="resume-banner-text" class="font-bold text-teal-900"></span>
         <button id="btn-reset-cache" type="button" class="text-[11px] font-bold text-red-700 hover:underline">مسح والبدء من الصفر</button>
+      </div>
+
+      <!-- Page Range Selector -->
+      <div id="page-range-bar" class="hidden rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="font-bold text-slate-700 flex items-center gap-1.5">
+            <i data-lucide="layers" class="w-4 h-4 text-teal-700"></i>
+            نطاق الترجمة:
+          </span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+            <input id="range-mode-all" type="radio" name="range-mode" value="all" checked class="accent-teal-700">
+            <span>جميع الصفحات</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700">
+            <input id="range-mode-custom" type="radio" name="range-mode" value="custom" class="accent-teal-700">
+            <span>نطاق محدد</span>
+          </label>
+        </div>
+        <div id="range-inputs-wrap" class="hidden flex items-center gap-2">
+          <span class="text-slate-600 font-semibold">من</span>
+          <input id="range-from" type="number" min="1" value="1" class="w-16 text-center font-bold rounded-lg border border-slate-300 px-2 py-1 focus:outline-none focus:ring-2 focus:ring-teal-600">
+          <span class="text-slate-600 font-semibold">إلى</span>
+          <input id="range-to" type="number" min="1" value="1" class="w-16 text-center font-bold rounded-lg border border-slate-300 px-2 py-1 focus:outline-none focus:ring-2 focus:ring-teal-600">
+        </div>
       </div>
 
       <!-- Primary Actions Row (Mobile One-Hand Friendly!) -->
@@ -162,6 +420,11 @@
         <button id="btn-share-open" type="button" disabled class="mobile-action-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-emerald-50 hover:bg-emerald-100 disabled:bg-slate-100 disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed text-emerald-800 border border-emerald-300 transition">
           <i data-lucide="share-2" class="w-4 h-4"></i>
           <span>مشاركة / طباعة</span>
+        </button>
+
+        <button id="btn-open-glossary-mobile" type="button" class="sm:hidden mobile-action-btn col-span-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>القاموس الطبي للملزمة</span>
         </button>
 
         <button id="btn-translate" type="button" disabled class="mobile-action-btn col-span-2 sm:flex-1 sm:min-w-[170px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm bg-teal-700 hover:bg-teal-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white shadow-sm transition">
@@ -226,6 +489,16 @@
             <button type="button" data-view="before" class="view-tab px-2.5 py-1 rounded-md text-slate-600 hover:text-slate-900">الأصلي</button>
           </div>
 
+          <div class="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 px-1 py-1">
+            <button id="btn-zoom-out" type="button" title="تصغير المعاينة" class="p-1 rounded hover:bg-slate-200 text-slate-700">
+              <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="btn-zoom-reset" type="button" title="إعادة الحجم 100%" dir="ltr" class="text-[11px] font-bold text-slate-700 px-1.5 min-w-[42px] text-center hover:bg-slate-200 rounded">100%</button>
+            <button id="btn-zoom-in" type="button" title="تكبير المعاينة" class="p-1 rounded hover:bg-slate-200 text-slate-700">
+              <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
           <div class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-1.5 py-1">
             <button id="btn-prev-page" type="button" disabled class="p-1 rounded hover:bg-slate-200 disabled:opacity-35">
               <i data-lucide="chevron-right" class="w-4 h-4"></i>
@@ -274,20 +547,30 @@
 
       <!-- Translated Lines Panel (Complete AI Table below preview so every single line is ALWAYS readable in full size!) -->
       <div id="lines-list-section" class="hidden border-t border-slate-200 bg-white p-4 space-y-2">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
             <i data-lucide="list-checks" class="w-4 h-4 text-teal-700"></i>
             الترجمة الكاملة لجميع أسطر هذه الصفحة (<span id="lines-list-count">0</span> سطر)
           </h3>
+          <div id="lines-search-wrap" class="flex items-center gap-2 w-full sm:w-auto">
+            <div class="relative flex-1 sm:w-56">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="lines-search-input" type="text" placeholder="ابحث في الأسطر أو المصطلحات..." class="w-full text-xs rounded-lg border border-slate-300 bg-slate-50 pr-8 pl-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-teal-600">
+            </div>
+            <button id="btn-export-page-csv" type="button" title="تصدير مصطلحات الصفحة CSV" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 transition shrink-0">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i>
+              <span>CSV</span>
+            </button>
+          </div>
         </div>
-        <div id="lines-list-body" class="max-h-64 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-200 text-xs"></div>
+        <div id="lines-list-body" class="max-h-72 overflow-y-auto divide-y divide-slate-100 rounded-xl border border-slate-200 text-xs"></div>
       </div>
     </section>
   </main>
 
   <!-- Gemini AI Key Modal -->
   <div id="ai-key-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+    <div class="modal-surface bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
           <i data-lucide="key-round" class="w-4 h-4 text-teal-700"></i>
@@ -319,7 +602,7 @@
 
   <!-- Font & Display Settings Modal -->
   <div id="font-settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-2xl w-full max-w-2xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="modal-surface bg-white rounded-2xl w-full max-w-2xl max-h-[94vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-4 sm:px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <div class="flex items-center gap-2">
           <div class="w-8 h-8 rounded-lg bg-teal-700 text-white flex items-center justify-center">
@@ -446,7 +729,7 @@
 
   <!-- Completion Success Modal (Shown clearly when ALL pages finish!) -->
   <div id="completion-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden text-center p-6 space-y-4">
+    <div class="modal-surface bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden text-center p-6 space-y-4">
       <div class="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center">
         <i data-lucide="check-circle-2" class="w-8 h-8"></i>
       </div>
@@ -484,7 +767,7 @@
 
   <!-- Share & Print Mini-Sheet Modal -->
   <div id="share-print-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+    <div class="modal-surface bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
       <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
           <i data-lucide="share-2" class="w-4 h-4 text-emerald-700"></i>
@@ -517,6 +800,87 @@
     </div>
   </div>
 
+  <!-- Medical Glossary Modal (All Translated Terms Across the Handout) -->
+  <div id="glossary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="modal-surface bg-white rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="modal-chrome px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-teal-700 text-white flex items-center justify-center">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-slate-900">القاموس الطبي للملزمة</h3>
+            <p class="text-[11px] text-slate-500">جميع المصطلحات والأسطر المترجمة في هذا الملف (<span id="glossary-total-count">0</span> عنصر)</p>
+          </div>
+        </div>
+        <button id="btn-close-glossary" type="button" class="p-1.5 rounded-lg hover:bg-slate-200 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-4 border-b border-slate-200 flex flex-wrap items-center gap-2">
+        <div class="relative flex-1 min-w-[180px]">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="glossary-search-input" type="text" placeholder="ابحث بالعربي أو الإنجليزي..." class="w-full text-xs rounded-xl border border-slate-300 bg-slate-50 pr-9 pl-3 py-2 focus:outline-none focus:ring-2 focus:ring-teal-600">
+        </div>
+        <button id="btn-glossary-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>تصدير CSV</span>
+        </button>
+        <button id="btn-glossary-export-txt" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white transition">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span>تصدير TXT</span>
+        </button>
+      </div>
+      <div id="glossary-list-body" class="flex-1 overflow-y-auto divide-y divide-slate-100 p-2 text-xs min-h-[200px]"></div>
+    </div>
+  </div>
+
+  <!-- Inline Translation Edit Modal -->
+  <div id="edit-line-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-surface bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="modal-chrome px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+          <i data-lucide="pencil" class="w-4 h-4 text-teal-700"></i>
+          تعديل الترجمة يدوياً
+        </h3>
+        <button id="btn-close-edit-line" type="button" class="p-1 rounded-lg hover:bg-slate-200 text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-500 mb-1">النص الأصلي (إنجليزي)</label>
+          <p id="edit-line-en" dir="ltr" class="text-left rounded-xl bg-slate-50 border border-slate-200 px-3 py-2 text-slate-700 font-medium"></p>
+        </div>
+        <div>
+          <label for="edit-line-ar" class="block font-bold text-slate-800 mb-1">الترجمة العربية</label>
+          <textarea id="edit-line-ar" rows="3" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-teal-600"></textarea>
+        </div>
+      </div>
+      <div class="modal-chrome px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2">
+        <button id="btn-cancel-edit-line" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 transition">إلغاء</button>
+        <button id="btn-save-edit-line" type="button" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-teal-700 hover:bg-teal-800 text-white transition">حفظ وتحديث الصفحة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset 500-Page Quota Confirmation Modal -->
+  <div id="reset-quota-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-surface bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden text-center p-5 space-y-4">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-700 mx-auto flex items-center justify-center">
+        <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-sm font-extrabold text-slate-900">إعادة تعيين عداد الصفحات؟</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">سيتم تصفير الصفحات المستخدمة وإعادة الرصيد الكامل إلى <strong>500 صفحة</strong>.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-cancel-reset-quota" type="button" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">إلغاء</button>
+        <button id="btn-confirm-reset-quota" type="button" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-teal-700 hover:bg-teal-800 text-white transition">نعم، إعادة لـ 500</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -524,6 +888,9 @@
 
     const PREFS_KEY = 'med_ai_translator_prefs_v1';
     const KEY_STORAGE = 'med_ai_gemini_key_v1';
+    const QUOTA_STORAGE = 'med_ai_quota_used_v1';
+    const THEME_STORAGE = 'med_ai_dark_mode_v1';
+    const MAX_QUOTA_PAGES = 500;
 
     const state = {
       pdfDoc: null,
@@ -539,7 +906,17 @@
       processedPages: new Map(),
       lastPdfBlobUrl: null,
       geminiKey: '',
-      workingGeminiModel: ''
+      workingGeminiModel: '',
+      usedQuotaPages: 0,
+      zoomPercent: 100,
+      darkMode: false,
+      editingLineIndex: -1,
+      rangeMode: 'all',
+      batchQueue: [],
+      activeQueueIndex: -1,
+      batchAutoNext: true,
+      batchAutoDownload: true,
+      isBatchRunning: false
     };
 
     const el = {
@@ -626,7 +1003,52 @@
       linesListSection: document.getElementById('lines-list-section'),
       linesListCount: document.getElementById('lines-list-count'),
       linesListBody: document.getElementById('lines-list-body'),
-      toastContainer: document.getElementById('toast-container')
+      toastContainer: document.getElementById('toast-container'),
+      btnDarkMode: document.getElementById('btn-dark-mode'),
+      darkModeIcon: document.getElementById('dark-mode-icon'),
+      btnOpenGlossary: document.getElementById('btn-open-glossary'),
+      btnOpenGlossaryMobile: document.getElementById('btn-open-glossary-mobile'),
+      quotaBar: document.getElementById('quota-bar'),
+      quotaRemaining: document.getElementById('quota-remaining'),
+      quotaUsed: document.getElementById('quota-used'),
+      quotaPercentBadge: document.getElementById('quota-percent-badge'),
+      quotaStatusNote: document.getElementById('quota-status-note'),
+      btnResetQuotaOpen: document.getElementById('btn-reset-quota-open'),
+      resetQuotaModal: document.getElementById('reset-quota-modal'),
+      btnCancelResetQuota: document.getElementById('btn-cancel-reset-quota'),
+      btnConfirmResetQuota: document.getElementById('btn-confirm-reset-quota'),
+      pageRangeBar: document.getElementById('page-range-bar'),
+      rangeModeAll: document.getElementById('range-mode-all'),
+      rangeModeCustom: document.getElementById('range-mode-custom'),
+      rangeInputsWrap: document.getElementById('range-inputs-wrap'),
+      rangeFrom: document.getElementById('range-from'),
+      rangeTo: document.getElementById('range-to'),
+      btnZoomOut: document.getElementById('btn-zoom-out'),
+      btnZoomReset: document.getElementById('btn-zoom-reset'),
+      btnZoomIn: document.getElementById('btn-zoom-in'),
+      linesSearchInput: document.getElementById('lines-search-input'),
+      btnExportPageCsv: document.getElementById('btn-export-page-csv'),
+      glossaryModal: document.getElementById('glossary-modal'),
+      btnCloseGlossary: document.getElementById('btn-close-glossary'),
+      glossaryTotalCount: document.getElementById('glossary-total-count'),
+      glossarySearchInput: document.getElementById('glossary-search-input'),
+      btnGlossaryExportCsv: document.getElementById('btn-glossary-export-csv'),
+      btnGlossaryExportTxt: document.getElementById('btn-glossary-export-txt'),
+      glossaryListBody: document.getElementById('glossary-list-body'),
+      editLineModal: document.getElementById('edit-line-modal'),
+      btnCloseEditLine: document.getElementById('btn-close-edit-line'),
+      btnCancelEditLine: document.getElementById('btn-cancel-edit-line'),
+      btnSaveEditLine: document.getElementById('btn-save-edit-line'),
+      editLineEn: document.getElementById('edit-line-en'),
+      editLineAr: document.getElementById('edit-line-ar'),
+      btnAddMorePdfs: document.getElementById('btn-add-more-pdfs'),
+      batchQueueCard: document.getElementById('batch-queue-card'),
+      batchQueueCount: document.getElementById('batch-queue-count'),
+      batchQueueList: document.getElementById('batch-queue-list'),
+      btnQueueAdd: document.getElementById('btn-queue-add'),
+      btnQueueClear: document.getElementById('btn-queue-clear'),
+      optBatchAutoNext: document.getElementById('opt-batch-auto-next'),
+      optBatchAutoDownload: document.getElementById('opt-batch-auto-download')
     };
 
     function showToast(msg, type = 'info') {
@@ -684,7 +1106,71 @@
           if (p.accuracyMode === 'fast' || p.accuracyMode === 'balanced' || p.accuracyMode === 'high') state.accuracyMode = p.accuracyMode;
         }
       } catch (_) {}
+      try {
+        const q = parseInt(localStorage.getItem(QUOTA_STORAGE) || '0', 10);
+        state.usedQuotaPages = Number.isFinite(q) && q >= 0 ? Math.min(MAX_QUOTA_PAGES, q) : 0;
+        const dm = localStorage.getItem(THEME_STORAGE);
+        state.darkMode = dm === '1';
+      } catch (_) {}
+      applyDarkModeUi();
+      updateQuotaUi();
       updateAiKeyUi();
+    }
+
+    function applyDarkModeUi() {
+      document.body.classList.toggle('dark-mode', Boolean(state.darkMode));
+      if (el.darkModeIcon) {
+        el.darkModeIcon.setAttribute('data-lucide', state.darkMode ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      try { localStorage.setItem(THEME_STORAGE, state.darkMode ? '1' : '0'); } catch (_) {}
+      applyDarkModeUi();
+    }
+
+    function getRemainingQuota() {
+      return Math.max(0, MAX_QUOTA_PAGES - state.usedQuotaPages);
+    }
+
+    function updateQuotaUi() {
+      const used = Math.max(0, Math.min(MAX_QUOTA_PAGES, state.usedQuotaPages));
+      const rem = MAX_QUOTA_PAGES - used;
+      const pct = Math.max(0, Math.min(100, Math.round((rem / MAX_QUOTA_PAGES) * 100)));
+      el.quotaUsed.textContent = String(used);
+      el.quotaRemaining.textContent = String(rem);
+      el.quotaPercentBadge.textContent = `${pct}%`;
+      el.quotaBar.style.width = `${pct}%`;
+
+      if (rem === 0) {
+        el.quotaBar.className = 'h-full rounded-full transition-all duration-500 bg-gradient-to-l from-red-600 to-rose-500';
+        el.quotaPercentBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-red-100 text-red-800 border border-red-200';
+        el.quotaStatusNote.textContent = 'اكتمل الحد الأقصى (500 صفحة) — يمكنك تصفير العداد للمتابعة';
+        el.quotaStatusNote.className = 'text-[11px] font-bold text-red-700';
+      } else if (pct <= 15) {
+        el.quotaBar.className = 'h-full rounded-full transition-all duration-500 bg-gradient-to-l from-red-500 to-amber-500';
+        el.quotaPercentBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-red-100 text-red-800 border border-red-200';
+        el.quotaStatusNote.textContent = `تنبيه: اقتربت من الحد الأقصى (متبقٍ ${rem} صفحة فقط)`;
+        el.quotaStatusNote.className = 'text-[11px] font-bold text-red-700';
+      } else if (pct <= 35) {
+        el.quotaBar.className = 'h-full rounded-full transition-all duration-500 bg-gradient-to-l from-amber-500 to-yellow-400';
+        el.quotaPercentBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+        el.quotaStatusNote.textContent = `استخدمت ${used} صفحة من أصل 500`;
+        el.quotaStatusNote.className = 'text-[11px] font-bold text-amber-700';
+      } else {
+        el.quotaBar.className = 'h-full rounded-full transition-all duration-500 bg-gradient-to-l from-teal-600 via-emerald-500 to-teal-500';
+        el.quotaPercentBadge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+        el.quotaStatusNote.textContent = used === 0 ? 'الرصيد متاح بالكامل وجاهز للترجمة' : `تم خصم ${used} صفحة حتى الآن — الرصيد جيد`;
+        el.quotaStatusNote.className = 'text-[11px] font-bold text-emerald-700';
+      }
+    }
+
+    function consumeQuotaPages(count = 1) {
+      state.usedQuotaPages = Math.min(MAX_QUOTA_PAGES, state.usedQuotaPages + count);
+      try { localStorage.setItem(QUOTA_STORAGE, String(state.usedQuotaPages)); } catch (_) {}
+      updateQuotaUi();
     }
 
     function getDocCacheKey() {
@@ -1135,6 +1621,171 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
     // =========================================================================
     // File Loading & Preview
     // =========================================================================
+    // =========================================================================
+    // Multi-PDF Batch Queue Helpers (Auto-translate & Auto-save Sequentially)
+    // =========================================================================
+    let queueSeqId = 1;
+
+    function getBatchStatusBadge(status) {
+      if (status === 'running') {
+        return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-teal-100 text-teal-800 border border-teal-300">جاري الترجمة...</span>';
+      }
+      if (status === 'done') {
+        return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">مكتملة ومحفوظة</span>';
+      }
+      if (status === 'error') {
+        return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700 border border-red-200">توقفت / خطأ</span>';
+      }
+      if (status === 'paused') {
+        return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">متوقفة مؤقتاً</span>';
+      }
+      return '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">في الانتظار</span>';
+    }
+
+    function updateTranslateBtnLabel() {
+      const span = el.btnTranslate.querySelector('span');
+      if (!span) return;
+      if (state.batchQueue.length > 1) {
+        const pendingCount = state.batchQueue.filter(it => it.status !== 'done').length;
+        span.textContent = pendingCount > 0
+          ? `ترجمة وحفظ الطابور تلقائياً (${pendingCount} من ${state.batchQueue.length})`
+          : 'إعادة معاينة / تحميل الطابور';
+      } else {
+        span.textContent = 'ترجمة بالذكاء الاصطناعي';
+      }
+    }
+
+    function renderBatchQueue() {
+      const count = state.batchQueue.length;
+      el.batchQueueCount.textContent = String(count);
+      // Show queue settings panel automatically when MORE than 1 PDF is added!
+      if (count > 1) {
+        el.batchQueueCard.classList.remove('hidden');
+      } else {
+        el.batchQueueCard.classList.add('hidden');
+      }
+
+      el.batchQueueList.innerHTML = state.batchQueue.map((item, idx) => {
+        const isActive = idx === state.activeQueueIndex;
+        const borderCls = isActive ? 'border-teal-500 ring-1 ring-teal-400/50 bg-white' : 'border-slate-200 bg-white/95';
+        const downloadBtn = item.blobUrl
+          ? `<a href="${item.blobUrl}" download="${escapeHtml(item.outName || 'translated.pdf')}" title="تحميل النسخة المترجمة" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition"><i data-lucide="download" class="w-3 h-3"></i>تحميل</a>`
+          : '';
+        const removeDisabled = state.isRunning && isActive ? 'disabled opacity-35 cursor-not-allowed' : '';
+        return `
+          <div class="rounded-lg border ${borderCls} px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              <span class="w-5 h-5 rounded-full bg-slate-100 text-slate-700 font-extrabold text-[10px] flex items-center justify-center shrink-0">${idx + 1}</span>
+              <div class="min-w-0 flex-1">
+                <p class="font-bold text-slate-900 truncate">${escapeHtml(item.fileName)}</p>
+                <p class="text-[10px] text-slate-500 flex flex-wrap items-center gap-1.5 mt-0.5">
+                  <span>${formatBytes(item.fileSize)}</span>
+                  ${item.pageCount ? `<span>• ${item.pageCount} صفحة</span>` : ''}
+                  ${getBatchStatusBadge(item.status)}
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              ${downloadBtn}
+              <button type="button" data-q-action="preview" data-q-idx="${idx}" title="عرض هذه الملزمة" class="p-1.5 rounded-lg text-slate-500 hover:text-teal-700 hover:bg-teal-50 transition">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-q-action="remove" data-q-idx="${idx}" ${removeDisabled} title="حذف من الطابور" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateTranslateBtnLabel();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function addPdfFilesToQueue(fileList) {
+      const files = Array.from(fileList || []).filter(f =>
+        f && (f.type === 'application/pdf' || (f.name || '').toLowerCase().endsWith('.pdf'))
+      );
+      if (!files.length) {
+        showToast('يرجى اختيار ملفات PDF صالحة.', 'warn');
+        return;
+      }
+
+      const wasEmpty = state.batchQueue.length === 0;
+      for (const f of files) {
+        const buf = await f.arrayBuffer();
+        const exists = state.batchQueue.some(q => q.fileName === f.name && q.fileSize === f.size);
+        if (exists) continue;
+        state.batchQueue.push({
+          id: queueSeqId++,
+          arrayBuffer: buf,
+          fileName: f.name,
+          fileSize: f.size,
+          pageCount: 0,
+          status: 'pending',
+          blobUrl: null,
+          outName: ''
+        });
+      }
+
+      renderBatchQueue();
+      if (wasEmpty && state.batchQueue.length > 0) {
+        await activateQueueItem(0);
+      } else if (state.batchQueue.length > 1) {
+        showToast(`تمت إضافة الملفات! إجمالي الطابور الآن: ${state.batchQueue.length} ملازم.`, 'success');
+      }
+    }
+
+    async function activateQueueItem(idx) {
+      const item = state.batchQueue[idx];
+      if (!item) return false;
+      state.activeQueueIndex = idx;
+      // Copy buffer so pdf.js worker transfer doesn't detach the stored original bytes
+      const ok = await loadPdfFile(item.arrayBuffer.slice(0), item.fileName, item.fileSize);
+      if (ok) {
+        item.pageCount = state.pageCount;
+      }
+      renderBatchQueue();
+      return ok;
+    }
+
+    async function exportCurrentPdfInternal(options = {}) {
+      if (state.processedPages.size === 0) return null;
+      const { jsPDF } = window.jspdf;
+      const nums = Array.from(state.processedPages.keys()).sort((a, b) => a - b);
+      let doc = null;
+      for (const pNum of nums) {
+        const entry = state.processedPages.get(pNum);
+        const fresh = renderAiTranslatedCanvas(entry.beforeCanvas, entry.items);
+        const img = fresh.toDataURL('image/jpeg', 0.84);
+        const wMm = 210;
+        const hMm = (fresh.height / fresh.width) * wMm;
+        if (!doc) doc = new jsPDF({ orientation: hMm >= wMm ? 'portrait' : 'landscape', unit: 'mm', format: [wMm, hMm] });
+        else doc.addPage([wMm, hMm], hMm >= wMm ? 'portrait' : 'landscape');
+        doc.addImage(img, 'JPEG', 0, 0, wMm, hMm, undefined, 'FAST');
+      }
+      const outName = (state.fileName || 'medical').replace(/\.pdf$/i, '') + '_مترجم_AI.pdf';
+      const blob = doc.output('blob');
+      const url = URL.createObjectURL(blob);
+
+      if (!options.keepPrevUrl && state.lastPdfBlobUrl) {
+        try { URL.revokeObjectURL(state.lastPdfBlobUrl); } catch (_) {}
+      }
+      state.lastPdfBlobUrl = url;
+
+      el.downloadDirectLink.href = url;
+      el.downloadDirectLink.download = outName;
+      el.downloadReadyText.textContent = `ملف PDF جاهز (${formatBytes(blob.size)})`;
+      el.downloadReadyBar.classList.remove('hidden');
+
+      if (options.autoTriggerDownload !== false) {
+        const a = document.createElement('a');
+        a.href = url; a.download = outName; a.style.display = 'none';
+        document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1200);
+      }
+      return { url, outName, size: blob.size };
+    }
+
     async function loadPdfFile(arrayBuffer, fileName, fileSize) {
       try {
         const bytes = new Uint8Array(arrayBuffer);
@@ -1150,6 +1801,11 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
         el.pageCountDisplay.textContent = String(pdfDoc.numPages);
         el.fileSizeDisplay.textContent = formatBytes(fileSize);
         el.fileInfoBox.classList.remove('hidden');
+        el.pageRangeBar.classList.remove('hidden');
+        el.rangeFrom.max = String(pdfDoc.numPages);
+        el.rangeTo.max = String(pdfDoc.numPages);
+        el.rangeFrom.value = '1';
+        el.rangeTo.value = String(pdfDoc.numPages);
         el.btnTranslate.disabled = false;
         el.btnDownload.disabled = true;
       el.btnShareOpen.disabled = true;
@@ -1159,8 +1815,10 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
         updateResumeBanner();
         await renderPreview(1);
         showToast(`تم تحميل "${fileName}" (${pdfDoc.numPages} صفحة)`, 'success');
+        return true;
       } catch (_) {
         showToast('تعذر قراءة ملف PDF.', 'error');
+        return false;
       }
     }
 
@@ -1206,7 +1864,24 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
         el.afterCountLabel.textContent = '';
         el.linesListSection.classList.add('hidden');
       }
+      applyZoomToCanvases();
       applyViewMode();
+    }
+
+    function applyZoomToCanvases() {
+      const z = state.zoomPercent || 100;
+      el.btnZoomReset.textContent = `${z}%`;
+      [el.canvasBeforeWrap, el.canvasAfterWrap].forEach(wrap => {
+        const c = wrap.querySelector('canvas');
+        if (!c) return;
+        if (z === 100) {
+          c.style.width = '';
+          c.style.maxWidth = '100%';
+        } else {
+          c.style.maxWidth = 'none';
+          c.style.width = `${z}%`;
+        }
+      });
     }
 
     function renderLinesList(items) {
@@ -1215,13 +1890,26 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
         return;
       }
       el.linesListSection.classList.remove('hidden');
-      el.linesListCount.textContent = String(items.length);
-      el.linesListBody.innerHTML = items.map((it, idx) => `
-        <div class="p-2.5 flex flex-col gap-0.5 hover:bg-slate-50">
-          <div class="font-bold text-red-700">${idx + 1}. ${escapeHtml(it.ar)}</div>
-          <div dir="ltr" class="text-[11px] text-slate-500 text-left">${escapeHtml(it.en)}</div>
+      const query = (el.linesSearchInput ? el.linesSearchInput.value : '').trim().toLowerCase();
+      const filtered = items.map((it, idx) => ({ it, idx }))
+        .filter(({ it }) => !query || (it.ar || '').toLowerCase().includes(query) || (it.en || '').toLowerCase().includes(query));
+      el.linesListCount.textContent = query ? `${filtered.length} / ${items.length}` : String(items.length);
+      if (filtered.length === 0) {
+        el.linesListBody.innerHTML = '<div class="p-4 text-center text-slate-500 text-xs">لا توجد نتائج مطابقة للبحث.</div>';
+        return;
+      }
+      el.linesListBody.innerHTML = filtered.map(({ it, idx }) => `
+        <div class="p-2.5 flex items-start justify-between gap-2 hover:bg-slate-50">
+          <div class="flex flex-col gap-0.5 min-w-0 flex-1">
+            <div class="font-bold text-red-700 break-words">${idx + 1}. ${escapeHtml(it.ar)}</div>
+            <div dir="ltr" class="text-[11px] text-slate-500 text-left break-words">${escapeHtml(it.en)}</div>
+          </div>
+          <button type="button" data-edit-idx="${idx}" title="تعديل الترجمة" class="edit-line-btn shrink-0 p-1.5 rounded-lg text-slate-400 hover:text-teal-700 hover:bg-teal-50 transition">
+            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+          </button>
         </div>
       `).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function applyViewMode() {
@@ -1248,25 +1936,20 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
     // =========================================================================
     // Pipeline
     // =========================================================================
-    async function runAiPipeline() {
-      if (!state.pdfDoc || state.isRunning) return;
-      if (!state.geminiKey || state.geminiKey.trim().length < 10) {
-        el.aiKeyModal.classList.remove('hidden');
-        showToast('يرجى إضافة مفتاح Gemini AI المجاني أولاً لتفعيل الترجمة الذكية الكاملة.', 'warn');
-        return;
-      }
-
-      state.isRunning = true;
-      state.cancelRequested = false;
-      el.btnTranslate.disabled = true;
-      el.btnStop.classList.remove('hidden');
-      el.downloadReadyBar.classList.add('hidden');
-      el.progressWrapper.classList.remove('hidden');
-
-      const total = state.pageCount;
+    async function translateCurrentLoadedPdf(options = {}) {
+      const isBatch = Boolean(options.isBatch);
+      const isCustom = !isBatch && state.rangeMode === 'custom';
+      const startPage = isCustom ? Math.max(1, Math.min(state.pageCount, parseInt(el.rangeFrom.value, 10) || 1)) : 1;
+      const endPage = isCustom ? Math.max(startPage, Math.min(state.pageCount, parseInt(el.rangeTo.value, 10) || state.pageCount)) : state.pageCount;
+      const total = endPage - startPage + 1;
       const savedCache = loadSavedDocCache();
+      let stepIdx = 0;
+      let hadError = false;
+      let quotaExhausted = false;
+      const docPrefix = isBatch ? `[ملزمة ${options.batchPos}/${options.batchTotal}] ` : '';
 
-      for (let p = 1; p <= total; p++) {
+      for (let p = startPage; p <= endPage; p++) {
+        stepIdx++;
         if (state.cancelRequested) { showToast('تم إيقاف الترجمة (التقدم محفوظ).', 'warn'); break; }
 
         try {
@@ -1280,22 +1963,27 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
           await page.render({ canvasContext: origCanvas.getContext('2d'), viewport: vp }).promise;
 
           let items = null;
-          // 1) Reuse already saved page from memory OR localStorage instantaneously!
           if (state.processedPages.has(p)) {
             items = state.processedPages.get(p).items;
-            setProgressDetail(`تمت استعادة الصفحة ${p} من الذاكرة فوراً.`);
+            setProgressDetail(`${docPrefix}تمت استعادة الصفحة ${p} من الذاكرة فوراً.`);
           } else if (Array.isArray(savedCache[String(p)])) {
             items = savedCache[String(p)];
-            setProgressDetail(`تمت استعادة الصفحة ${p} المحفوظة مسبقاً دون إعادة ترجمتها!`);
+            setProgressDetail(`${docPrefix}تمت استعادة الصفحة ${p} المحفوظة مسبقاً دون إعادة ترجمتها!`);
           } else {
-            // 2) Call Gemini AI with automatic 429 rate-limit wait & retry
-            updateProgress(Math.round(((p - 1) / total) * 100), `جاري تحليل وترجمة الصفحة ${p} من ${total} بالذكاء الاصطناعي...`);
+            if (getRemainingQuota() <= 0) {
+              quotaExhausted = true;
+              setProgressDetail('وصلت إلى الحد الأقصى المسموح به للترجمة (500 صفحة). يمكنك تصفير العداد من الأعلى للاستمرار.');
+              showToast('انتهى رصيد الصفحات (500 صفحة) — صفّر العداد للاستمرار.', 'warn');
+              break;
+            }
+            updateProgress(Math.round(((stepIdx - 1) / total) * 100), `${docPrefix}جاري ترجمة الصفحة ${p} (${stepIdx} من ${total})...`);
             let attempts = 0;
             while (attempts < 3) {
               attempts++;
               try {
                 items = await translatePageWithGeminiAI(origCanvas, p);
                 saveDocPageCache(p, items);
+                consumeQuotaPages(1);
                 break;
               } catch (innerErr) {
                 if (state.cancelRequested) throw innerErr;
@@ -1303,7 +1991,7 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
                 if (isRateLimit && attempts < 3) {
                   for (let sec = 8; sec >= 1; sec--) {
                     if (state.cancelRequested) break;
-                    setProgressDetail(`ضغط مؤقت على الخدمة (429) — إعادة المحاولة لصفحة ${p} بعد ${sec} ثوانٍ...`);
+                    setProgressDetail(`${docPrefix}ضغط مؤقت على الخدمة (429) — إعادة المحاولة لصفحة ${p} بعد ${sec} ثوانٍ...`);
                     await new Promise(r => setTimeout(r, 1000));
                   }
                   continue;
@@ -1320,29 +2008,146 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
           updateResumeBanner();
           if (p === 1 || p === state.currentPage) await renderPreview(p);
         } catch (err) {
-          setProgressDetail(`توقف عند الصفحة ${p}: ${err.message} (الصفحات السابقة محفوظة! اضغط ترجمة للاستكمال).`);
-          showToast(`توقف عند صفحة ${p} — جميع الصفحات المنجزة محفوظة.`, 'error');
+          hadError = true;
+          setProgressDetail(`${docPrefix}توقف عند الصفحة ${p}: ${err.message} (الصفحات السابقة محفوظة!).`);
+          showToast(`توقف عند صفحة ${p} في "${state.fileName}" — المنجز محفوظ.`, 'error');
           break;
         }
-        updateProgress(Math.round((p / total) * 100), `اكتملت ${p} من ${total} صفحة (محفوظة تلقائياً)`);
+        updateProgress(Math.round((stepIdx / total) * 100), `${docPrefix}اكتملت ${stepIdx} من ${total} صفحة (محفوظة تلقائياً)`);
+      }
+
+      const completedAll = !state.cancelRequested && !hadError && !quotaExhausted && state.processedPages.size >= total;
+      return { completedAll, hadError, quotaExhausted, total, processedCount: state.processedPages.size };
+    }
+
+    async function runAiPipeline() {
+      if ((!state.pdfDoc && state.batchQueue.length === 0) || state.isRunning) return;
+      if (!state.geminiKey || state.geminiKey.trim().length < 10) {
+        el.aiKeyModal.classList.remove('hidden');
+        showToast('يرجى إضافة مفتاح Gemini AI المجاني أولاً لتفعيل الترجمة الذكية الكاملة.', 'warn');
+        return;
+      }
+
+      state.isRunning = true;
+      state.cancelRequested = false;
+      state.isBatchRunning = state.batchQueue.length > 1;
+      el.btnTranslate.disabled = true;
+      el.btnStop.classList.remove('hidden');
+      el.downloadReadyBar.classList.add('hidden');
+      el.progressWrapper.classList.remove('hidden');
+
+      let totalBatchPages = 0;
+      let totalBatchLines = 0;
+      let completedFiles = 0;
+
+      if (state.batchQueue.length > 1) {
+        const autoNext = el.optBatchAutoNext.checked;
+        const autoDownload = el.optBatchAutoDownload.checked;
+        const startIdx = state.activeQueueIndex >= 0 && state.batchQueue[state.activeQueueIndex]?.status !== 'done'
+          ? state.activeQueueIndex
+          : state.batchQueue.findIndex(it => it.status !== 'done');
+        const firstIdx = startIdx >= 0 ? startIdx : 0;
+
+        for (let i = firstIdx; i < state.batchQueue.length; i++) {
+          if (state.cancelRequested) break;
+          const qItem = state.batchQueue[i];
+          if (qItem.status === 'done') continue;
+
+          qItem.status = 'running';
+          renderBatchQueue();
+          const loaded = await activateQueueItem(i);
+          if (!loaded) {
+            qItem.status = 'error';
+            renderBatchQueue();
+            if (!autoNext) break;
+            continue;
+          }
+
+          const res = await translateCurrentLoadedPdf({
+            isBatch: true,
+            batchPos: i + 1,
+            batchTotal: state.batchQueue.length
+          });
+
+          if (res.completedAll) {
+            qItem.status = 'done';
+            completedFiles++;
+            totalBatchPages += res.processedCount;
+            for (const [, entry] of state.processedPages.entries()) totalBatchLines += (entry.items || []).length;
+
+            // Auto-save/download PDF immediately after this handout finishes!
+            setProgressDetail(`جارٍ حفظ وتجهيز "${qItem.fileName}" تلقائياً...`);
+            const exported = await exportCurrentPdfInternal({
+              autoTriggerDownload: autoDownload,
+              keepPrevUrl: true
+            });
+            if (exported) {
+              qItem.blobUrl = exported.url;
+              qItem.outName = exported.outName;
+            }
+            renderBatchQueue();
+            showToast(`تمت ترجمة وحفظ "${qItem.fileName}" تلقائياً!`, 'success');
+          } else if (state.cancelRequested) {
+            qItem.status = 'paused';
+            renderBatchQueue();
+            break;
+          } else if (res.quotaExhausted) {
+            qItem.status = 'paused';
+            renderBatchQueue();
+            break;
+          } else {
+            qItem.status = 'error';
+            renderBatchQueue();
+            if (!autoNext) break;
+          }
+
+          if (!autoNext) break;
+          if (i < state.batchQueue.length - 1 && !state.cancelRequested) {
+            setProgressDetail('الانتقال التلقائي إلى الملزمة التالية في الطابور...');
+            await new Promise(r => setTimeout(r, 700));
+          }
+        }
+      } else {
+        // Single-file mode
+        if (state.batchQueue.length === 1 && state.activeQueueIndex === 0) {
+          state.batchQueue[0].status = 'running';
+          renderBatchQueue();
+        }
+        const res = await translateCurrentLoadedPdf({ isBatch: false });
+        if (state.batchQueue.length === 1 && state.activeQueueIndex === 0) {
+          state.batchQueue[0].status = res.completedAll ? 'done' : (state.cancelRequested ? 'paused' : (res.hadError ? 'error' : 'paused'));
+          if (res.completedAll && el.optBatchAutoDownload && el.optBatchAutoDownload.checked) {
+            const exported = await exportCurrentPdfInternal({ autoTriggerDownload: false, keepPrevUrl: true });
+            if (exported) {
+              state.batchQueue[0].blobUrl = exported.url;
+              state.batchQueue[0].outName = exported.outName;
+            }
+          }
+          renderBatchQueue();
+        }
+        if (res.completedAll) {
+          completedFiles = 1;
+          totalBatchPages = res.processedCount;
+          for (const [, entry] of state.processedPages.entries()) totalBatchLines += (entry.items || []).length;
+        }
       }
 
       state.isRunning = false;
+      state.isBatchRunning = false;
       el.btnTranslate.disabled = false;
       el.btnStop.classList.add('hidden');
+      updateTranslateBtnLabel();
 
       if (state.processedPages.size > 0) {
         el.btnDownload.disabled = false;
         el.btnShareOpen.disabled = false;
-        if (!state.cancelRequested && state.processedPages.size >= total) {
-          let totalLines = 0;
-          for (const [, entry] of state.processedPages.entries()) totalLines += (entry.items || []).length;
-          el.compStatPages.textContent = String(state.processedPages.size);
-          el.compStatLines.textContent = String(totalLines);
-          el.completionSummary.textContent = `الملف "${state.fileName}" جاهز للتحميل أو المشاركة عبر واتساب والطباعة.`;
+        if (!state.cancelRequested && completedFiles > 0) {
+          el.compStatPages.textContent = String(totalBatchPages);
+          el.compStatLines.textContent = String(totalBatchLines);
+          el.completionSummary.textContent = state.batchQueue.length > 1
+            ? `اكتملت ترجمة وحفظ ${completedFiles} ملزمة من أصل ${state.batchQueue.length} في الطابور بنجاح!`
+            : `الملف "${state.fileName}" جاهز للتحميل أو المشاركة عبر واتساب والطباعة.`;
           el.completionModal.classList.remove('hidden');
-        } else {
-          showToast(`اكتملت ترجمة ${state.processedPages.size} صفحة بالذكاء الاصطناعي!`, 'success');
         }
       }
     }
@@ -1358,44 +2163,25 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
     // =========================================================================
     async function exportFinalPdf() {
       if (state.processedPages.size === 0) return;
-      const { jsPDF } = window.jspdf;
       const origHtml = el.btnDownload.innerHTML;
       el.btnDownload.disabled = true;
       el.btnShareOpen.disabled = true;
       el.btnDownload.innerHTML = '<span>جاري التجميع...</span>';
-
       try {
-        const nums = Array.from(state.processedPages.keys()).sort((a, b) => a - b);
-        let doc = null;
-        for (const pNum of nums) {
-          const entry = state.processedPages.get(pNum);
-          const fresh = renderAiTranslatedCanvas(entry.beforeCanvas, entry.items);
-          const img = fresh.toDataURL('image/jpeg', 0.84);
-          const wMm = 210;
-          const hMm = (fresh.height / fresh.width) * wMm;
-          if (!doc) doc = new jsPDF({ orientation: hMm >= wMm ? 'portrait' : 'landscape', unit: 'mm', format: [wMm, hMm] });
-          else doc.addPage([wMm, hMm], hMm >= wMm ? 'portrait' : 'landscape');
-          doc.addImage(img, 'JPEG', 0, 0, wMm, hMm, undefined, 'FAST');
+        const res = await exportCurrentPdfInternal({ autoTriggerDownload: true, keepPrevUrl: true });
+        if (res) {
+          if (state.activeQueueIndex >= 0 && state.batchQueue[state.activeQueueIndex]) {
+            state.batchQueue[state.activeQueueIndex].blobUrl = res.url;
+            state.batchQueue[state.activeQueueIndex].outName = res.outName;
+            renderBatchQueue();
+          }
+          showToast(`تم تجهيز "${res.outName}" بنجاح!`, 'success');
         }
-        const outName = (state.fileName || 'medical').replace(/\.pdf$/i, '') + '_مترجم_AI.pdf';
-        const blob = doc.output('blob');
-        if (state.lastPdfBlobUrl) URL.revokeObjectURL(state.lastPdfBlobUrl);
-        const url = URL.createObjectURL(blob);
-        state.lastPdfBlobUrl = url;
-
-        el.downloadDirectLink.href = url;
-        el.downloadDirectLink.download = outName;
-        el.downloadReadyText.textContent = `ملف PDF جاهز (${formatBytes(blob.size)})`;
-        el.downloadReadyBar.classList.remove('hidden');
-
-        const a = document.createElement('a');
-        a.href = url; a.download = outName; a.style.display = 'none';
-        document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
-        showToast(`تم تجهيز "${outName}" بنجاح!`, 'success');
       } catch (_) {
         showToast('حدث خطأ أثناء تجميع ملف PDF.', 'error');
       } finally {
         el.btnDownload.disabled = false;
+        el.btnShareOpen.disabled = state.processedPages.size === 0;
         el.btnDownload.innerHTML = origHtml;
         if (window.lucide) lucide.createIcons();
       }
@@ -1483,12 +2269,56 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
     el.dropZone.addEventListener('dragleave', () => el.dropZone.classList.remove('drop-active'));
     el.dropZone.addEventListener('drop', async (e) => {
       e.preventDefault(); el.dropZone.classList.remove('drop-active');
-      const f = e.dataTransfer.files?.[0];
-      if (f && f.type === 'application/pdf') await loadPdfFile(await f.arrayBuffer(), f.name, f.size);
+      await addPdfFilesToQueue(e.dataTransfer.files);
     });
     el.pdfInput.addEventListener('change', async (e) => {
-      const f = e.target.files?.[0];
-      if (f) await loadPdfFile(await f.arrayBuffer(), f.name, f.size);
+      await addPdfFilesToQueue(e.target.files);
+      el.pdfInput.value = '';
+    });
+    el.btnAddMorePdfs.addEventListener('click', () => el.pdfInput.click());
+    el.btnQueueAdd.addEventListener('click', () => el.pdfInput.click());
+    el.btnQueueClear.addEventListener('click', () => {
+      if (state.isRunning) { showToast('أوقف الترجمة أولاً قبل مسح الطابور.', 'warn'); return; }
+      state.batchQueue.forEach(it => { if (it.blobUrl) try { URL.revokeObjectURL(it.blobUrl); } catch (_) {} });
+      state.batchQueue = [];
+      state.activeQueueIndex = -1;
+      state.pdfDoc = null; state.processedPages.clear(); state.pageCount = 0;
+      el.fileInfoBox.classList.add('hidden');
+      el.pageRangeBar.classList.add('hidden');
+      el.btnTranslate.disabled = true; el.btnDownload.disabled = true; el.btnShareOpen.disabled = true;
+      el.downloadReadyBar.classList.add('hidden'); el.linesListSection.classList.add('hidden');
+      el.previewGrid.classList.add('hidden'); el.previewEmpty.classList.remove('hidden');
+      el.progressWrapper.classList.add('hidden');
+      el.resumeBanner.classList.add('hidden');
+      renderBatchQueue();
+      showToast('تم مسح طابور الملازم.', 'info');
+    });
+    el.batchQueueList.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-q-action]');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.qIdx, 10);
+      const action = btn.dataset.qAction;
+      if (action === 'preview') {
+        if (state.isRunning) { showToast('انتظر حتى تنتهي الترجمة الحالية.', 'warn'); return; }
+        await activateQueueItem(idx);
+      } else if (action === 'remove') {
+        if (state.isRunning && idx === state.activeQueueIndex) return;
+        const removed = state.batchQueue.splice(idx, 1)[0];
+        if (removed?.blobUrl) try { URL.revokeObjectURL(removed.blobUrl); } catch (_) {}
+        if (state.batchQueue.length === 0) {
+          state.activeQueueIndex = -1;
+          state.pdfDoc = null; state.processedPages.clear(); state.pageCount = 0;
+          el.fileInfoBox.classList.add('hidden');
+          el.pageRangeBar.classList.add('hidden');
+          el.btnTranslate.disabled = true; el.btnDownload.disabled = true; el.btnShareOpen.disabled = true;
+          el.previewGrid.classList.add('hidden'); el.previewEmpty.classList.remove('hidden');
+        } else if (idx === state.activeQueueIndex) {
+          await activateQueueItem(Math.min(idx, state.batchQueue.length - 1));
+        } else if (idx < state.activeQueueIndex) {
+          state.activeQueueIndex--;
+        }
+        renderBatchQueue();
+      }
     });
     el.btnResetCache.addEventListener('click', () => {
       clearDocCache();
@@ -1500,14 +2330,26 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
       showToast('تم مسح الصفحات المحفوظة. يمكنك البدء من الصفر الآن.', 'info');
     });
 
-    el.btnClearFile.addEventListener('click', () => {
+    el.btnClearFile.addEventListener('click', async () => {
+      if (state.isRunning) { showToast('أوقف الترجمة أولاً لإزالة الملف.', 'warn'); return; }
+      if (state.activeQueueIndex >= 0 && state.batchQueue[state.activeQueueIndex]) {
+        const rem = state.batchQueue.splice(state.activeQueueIndex, 1)[0];
+        if (rem?.blobUrl) try { URL.revokeObjectURL(rem.blobUrl); } catch (_) {}
+      }
+      if (state.batchQueue.length > 0) {
+        await activateQueueItem(Math.min(Math.max(0, state.activeQueueIndex), state.batchQueue.length - 1));
+        return;
+      }
+      state.activeQueueIndex = -1;
       state.pdfDoc = null; state.processedPages.clear(); state.pageCount = 0;
       el.pdfInput.value = ''; el.fileInfoBox.classList.add('hidden');
-      el.btnTranslate.disabled = true; el.btnDownload.disabled = true;
+      el.btnTranslate.disabled = true; el.btnDownload.disabled = true; el.btnShareOpen.disabled = true;
+      el.pageRangeBar.classList.add('hidden');
       el.downloadReadyBar.classList.add('hidden'); el.linesListSection.classList.add('hidden');
       el.previewGrid.classList.add('hidden'); el.previewEmpty.classList.remove('hidden');
       el.progressWrapper.classList.add('hidden');
       el.resumeBanner.classList.add('hidden');
+      renderBatchQueue();
     });
 
     function openAiModal() { el.aiKeyInput.value = state.geminiKey || ''; el.aiKeyModal.classList.remove('hidden'); }
@@ -1621,6 +2463,168 @@ Return ONLY valid JSON array with no markdown fences, where each item has:
         ta.remove();
         showToast('تم نسخ ترجمة الصفحة الحالية!', 'success');
       }
+    });
+
+
+    // =========================================================================
+    // New Features: Dark Mode, 500-Page Quota Reset, Range, Zoom, Search, Edit & Glossary
+    // =========================================================================
+    el.btnDarkMode.addEventListener('click', toggleDarkMode);
+
+    el.btnResetQuotaOpen.addEventListener('click', () => el.resetQuotaModal.classList.remove('hidden'));
+    el.btnCancelResetQuota.addEventListener('click', () => el.resetQuotaModal.classList.add('hidden'));
+    el.resetQuotaModal.addEventListener('click', (e) => { if (e.target === el.resetQuotaModal) el.resetQuotaModal.classList.add('hidden'); });
+    el.btnConfirmResetQuota.addEventListener('click', () => {
+      state.usedQuotaPages = 0;
+      try { localStorage.setItem(QUOTA_STORAGE, '0'); } catch (_) {}
+      updateQuotaUi();
+      el.resetQuotaModal.classList.add('hidden');
+      showToast('تمت إعادة تعيين رصيد الصفحات إلى 500 صفحة بنجاح!', 'success');
+    });
+
+    function syncRangeModeUi() {
+      state.rangeMode = el.rangeModeCustom.checked ? 'custom' : 'all';
+      el.rangeInputsWrap.classList.toggle('hidden', state.rangeMode !== 'custom');
+    }
+    el.rangeModeAll.addEventListener('change', syncRangeModeUi);
+    el.rangeModeCustom.addEventListener('change', syncRangeModeUi);
+
+    el.btnZoomIn.addEventListener('click', () => {
+      state.zoomPercent = Math.min(200, state.zoomPercent + 20);
+      applyZoomToCanvases();
+    });
+    el.btnZoomOut.addEventListener('click', () => {
+      state.zoomPercent = Math.max(60, state.zoomPercent - 20);
+      applyZoomToCanvases();
+    });
+    el.btnZoomReset.addEventListener('click', () => {
+      state.zoomPercent = 100;
+      applyZoomToCanvases();
+    });
+
+    el.linesSearchInput.addEventListener('input', () => {
+      const entry = state.processedPages.get(state.currentPage);
+      if (entry) renderLinesList(entry.items);
+    });
+
+    el.linesListBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('.edit-line-btn');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.editIdx, 10);
+      const entry = state.processedPages.get(state.currentPage);
+      if (!entry || !entry.items[idx]) return;
+      state.editingLineIndex = idx;
+      el.editLineEn.textContent = entry.items[idx].en || '';
+      el.editLineAr.value = entry.items[idx].ar || '';
+      el.editLineModal.classList.remove('hidden');
+    });
+
+    function closeEditLineModal() {
+      el.editLineModal.classList.add('hidden');
+      state.editingLineIndex = -1;
+    }
+    el.btnCloseEditLine.addEventListener('click', closeEditLineModal);
+    el.btnCancelEditLine.addEventListener('click', closeEditLineModal);
+    el.editLineModal.addEventListener('click', (e) => { if (e.target === el.editLineModal) closeEditLineModal(); });
+    el.btnSaveEditLine.addEventListener('click', () => {
+      const entry = state.processedPages.get(state.currentPage);
+      if (!entry || state.editingLineIndex < 0 || !entry.items[state.editingLineIndex]) { closeEditLineModal(); return; }
+      const newAr = el.editLineAr.value.trim();
+      if (!newAr) { showToast('يرجى إدخال الترجمة العربية.', 'warn'); return; }
+      entry.items[state.editingLineIndex].ar = newAr;
+      saveDocPageCache(state.currentPage, entry.items);
+      entry.afterCanvas = renderAiTranslatedCanvas(entry.beforeCanvas, entry.items);
+      renderPreview(state.currentPage);
+      closeEditLineModal();
+      showToast('تم حفظ تعديل الترجمة وتحديث الصفحة!', 'success');
+    });
+
+    function collectGlossaryEntries() {
+      const rows = [];
+      const pageNums = Array.from(state.processedPages.keys()).sort((a, b) => a - b);
+      if (pageNums.length > 0) {
+        for (const pNum of pageNums) {
+          const items = state.processedPages.get(pNum).items || [];
+          items.forEach(it => rows.push({ page: pNum, ar: it.ar || '', en: it.en || '' }));
+        }
+      } else if (state.pdfDoc) {
+        const cached = loadSavedDocCache();
+        Object.keys(cached).map(Number).sort((a, b) => a - b).forEach(pNum => {
+          (cached[String(pNum)] || []).forEach(it => rows.push({ page: pNum, ar: it.ar || '', en: it.en || '' }));
+        });
+      }
+      return rows;
+    }
+
+    function renderGlossaryModal() {
+      const all = collectGlossaryEntries();
+      const q = (el.glossarySearchInput.value || '').trim().toLowerCase();
+      const filtered = all.filter(r => !q || r.ar.toLowerCase().includes(q) || r.en.toLowerCase().includes(q));
+      el.glossaryTotalCount.textContent = q ? `${filtered.length} / ${all.length}` : String(all.length);
+      if (all.length === 0) {
+        el.glossaryListBody.innerHTML = '<div class="py-12 text-center text-slate-500">لا توجد مصطلحات مترجمة بعد. ارفع ملزمة وترجمها ليظهر قاموسها الطبي هنا تلقائياً.</div>';
+        return;
+      }
+      if (filtered.length === 0) {
+        el.glossaryListBody.innerHTML = '<div class="py-10 text-center text-slate-500">لا توجد مصطلحات مطابقة للبحث.</div>';
+        return;
+      }
+      el.glossaryListBody.innerHTML = filtered.map((r, i) => `
+        <div class="p-2.5 flex items-start justify-between gap-2 hover:bg-slate-50">
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-teal-800 break-words">${i + 1}. ${escapeHtml(r.ar)}</div>
+            <div dir="ltr" class="text-[11px] text-slate-500 text-left break-words">${escapeHtml(r.en)}</div>
+          </div>
+          <span class="shrink-0 text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">ص ${r.page}</span>
+        </div>
+      `).join('');
+    }
+
+    function openGlossaryModal() {
+      renderGlossaryModal();
+      el.glossaryModal.classList.remove('hidden');
+    }
+    el.btnOpenGlossary.addEventListener('click', openGlossaryModal);
+    if (el.btnOpenGlossaryMobile) el.btnOpenGlossaryMobile.addEventListener('click', openGlossaryModal);
+    el.btnCloseGlossary.addEventListener('click', () => el.glossaryModal.classList.add('hidden'));
+    el.glossaryModal.addEventListener('click', (e) => { if (e.target === el.glossaryModal) el.glossaryModal.classList.add('hidden'); });
+    el.glossarySearchInput.addEventListener('input', renderGlossaryModal);
+
+    function downloadTextFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 800);
+    }
+
+    function exportRowsCsv(rows, namePrefix) {
+      if (!rows.length) { showToast('لا توجد مصطلحات لتصديرها.', 'warn'); return; }
+      const esc = (v) => `"${String(v || '').replace(/"/g, '""')}"`;
+      const csv = '\uFEFF' + ['الصفحة,المصطلح الإنجليزي,الترجمة العربية']
+        .concat(rows.map(r => [r.page, esc(r.en), esc(r.ar)].join(',')))
+        .join('\r\n');
+      downloadTextFile(`${namePrefix}_قاموس_طبي.csv`, csv, 'text/csv;charset=utf-8;');
+      showToast('تم تصدير ملف CSV بنجاح!', 'success');
+    }
+
+    el.btnExportPageCsv.addEventListener('click', () => {
+      const entry = state.processedPages.get(state.currentPage);
+      const rows = entry ? (entry.items || []).map(it => ({ page: state.currentPage, en: it.en, ar: it.ar })) : [];
+      exportRowsCsv(rows, (state.fileName || 'medical').replace(/\.pdf$/i, '') + `_صفحة_${state.currentPage}`);
+    });
+    el.btnGlossaryExportCsv.addEventListener('click', () => {
+      exportRowsCsv(collectGlossaryEntries(), (state.fileName || 'medical').replace(/\.pdf$/i, ''));
+    });
+    el.btnGlossaryExportTxt.addEventListener('click', () => {
+      const rows = collectGlossaryEntries();
+      if (!rows.length) { showToast('لا توجد مصطلحات لتصديرها.', 'warn'); return; }
+      const txt = rows.map((r, i) => `${i + 1}. [ص ${r.page}] ${r.ar}\n   ${r.en}`).join('\n\n');
+      downloadTextFile(`${(state.fileName || 'medical').replace(/\.pdf$/i, '')}_قاموس_طبي.txt`, txt, 'text/plain;charset=utf-8;');
+      showToast('تم تصدير ملف TXT بنجاح!', 'success');
     });
 
     loadPreferences();
